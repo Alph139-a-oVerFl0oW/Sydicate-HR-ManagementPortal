@@ -1,0 +1,259 @@
+.self-attendance-page {
+  min-height: 100vh;
+  background: #f6f8fb;
+  display: flex;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.self-attendance-main {
+  flex: 1;
+  padding: 28px 44px 40px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.self-attendance-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.self-attendance-subtitle {
+  margin: 8px 0 28px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.self-time-card,
+.self-check-card,
+.self-recent-card {
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 22px;
+}
+
+.self-time-card {
+  padding: 34px;
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.self-time-label {
+  margin: 0 0 12px;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.self-time-card h2 {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.self-date {
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 16px;
+}
+
+.self-time-card h4 {
+  margin: 14px 0 0;
+  color: #d97706;
+  font-size: 15px;
+}
+
+.self-location,
+.self-location-btn {
+  margin: 22px auto 0;
+  max-width: 620px;
+  width: 100%;
+  min-height: 42px;
+  border: none;
+  border-radius: 12px;
+  background: #ecfdf5;
+  color: #059669;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 700;
+  padding: 10px 14px;
+}
+
+.self-location-btn {
+  cursor: pointer;
+}
+
+.self-location-error {
+  margin: 22px auto 0;
+  max-width: 620px;
+  min-height: 42px;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 700;
+  padding: 10px 14px;
+}
+
+.self-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+  margin-bottom: 24px;
+}
+
+.self-check-card {
+  padding: 34px;
+  text-align: center;
+}
+
+.self-check-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.self-check-icon.green {
+  background: #dcfce7;
+  color: #059669;
+}
+
+.self-check-icon.gray {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.self-check-card h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.self-check-card p {
+  margin: 8px 0 0;
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.self-checkin-btn,
+.self-checkout-btn {
+  width: 100%;
+  height: 58px;
+  border: none;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  cursor: pointer;
+  margin-bottom: 28px;
+}
+
+.self-checkin-btn {
+  background: #059669;
+}
+
+.self-checkout-btn {
+  background: #1e293b;
+}
+
+.self-completed-box {
+  height: 58px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  color: #047857;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 28px;
+}
+
+.self-recent-card {
+  padding: 28px;
+}
+
+.self-recent-card h2 {
+  margin: 0 0 22px;
+  color: #0f172a;
+  font-size: 18px;
+}
+
+.self-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.self-recent-row:last-child {
+  border-bottom: none;
+}
+
+.self-recent-row h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 18px;
+}
+
+.self-recent-row p {
+  margin: 6px 0 0;
+  color: #94a3b8;
+  font-size: 15px;
+}
+
+.self-recent-location {
+  margin-top: 4px !important;
+  font-size: 12px !important;
+  color: #64748b !important;
+}
+
+.self-status {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.self-empty {
+  color: #64748b;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .self-attendance-main {
+    padding: 24px;
+  }
+
+  .self-check-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .self-time-card h2 {
+    font-size: 34px;
+  }
+}

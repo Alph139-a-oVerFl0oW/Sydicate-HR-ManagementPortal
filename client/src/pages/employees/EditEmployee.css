@@ -1,0 +1,177 @@
+.edit-employee-page {
+  min-height: 100vh;
+  background: #f6f8fb;
+  display: flex;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.edit-employee-main {
+  flex: 1;
+  padding: 28px 44px 40px;
+}
+
+.edit-employee-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #64748b;
+  font-size: 16px;
+  text-decoration: none;
+  margin-bottom: 26px;
+}
+
+.edit-employee-title {
+  margin: 0 0 30px;
+  font-size: 34px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.edit-employee-form-wrap {
+  max-width: 980px;
+}
+
+.edit-form-card {
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 24px;
+  padding: 28px;
+  margin-bottom: 28px;
+}
+
+.edit-form-card-title {
+  margin: 0 0 26px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.edit-form-grid {
+  display: grid;
+  gap: 24px 18px;
+}
+
+.two-cols {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.edit-form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.edit-form-group label {
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.edit-form-group input,
+.edit-form-group select,
+.edit-form-group textarea {
+  width: 100%;
+  height: 48px;
+  border: 1px solid #d9dfe7;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 0 16px;
+  font-size: 16px;
+  color: #1f2937;
+  outline: none;
+}
+
+.edit-form-group textarea {
+  min-height: 112px;
+  padding: 16px;
+  resize: vertical;
+}
+
+.edit-select-wrap {
+  position: relative;
+}
+
+.edit-select-wrap select {
+  appearance: none;
+  padding-right: 44px;
+}
+
+.edit-field-icon {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+.edit-employee-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 40px;
+}
+
+.edit-btn-cancel,
+.edit-btn-submit {
+  height: 48px;
+  border-radius: 10px;
+  padding: 0 22px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-btn-cancel {
+  background: #ffffff;
+  border: 1px solid #d7dde5;
+  color: #111827;
+}
+
+.edit-btn-submit {
+  border: none;
+  background: #0b1835;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Bank Information Section */
+.form-card:nth-of-type(3) {
+  border-left: 4px solid #0b1835;
+}
+
+.form-card:nth-of-type(3) .form-card-title {
+  color: #0b1835;
+}
+
+.form-card:nth-of-type(3) .form-group input {
+  background: #fbfdff;
+}
+
+.form-card:nth-of-type(3) .form-group input:focus {
+  border-color: #0b1835;
+  box-shadow: 0 0 0 3px rgba(11, 24, 53, 0.08);
+}
+
+/* Bank Information Section */
+.edit-form-card:nth-of-type(3) {
+  border-left: 4px solid #0b1835;
+}
+
+.edit-form-card:nth-of-type(3) .edit-form-card-title {
+  color: #0b1835;
+}
+
+.edit-form-card:nth-of-type(3) .edit-form-group input {
+  background: #fbfdff;
+}
+
+.edit-form-card:nth-of-type(3) .edit-form-group input:focus {
+  border-color: #0b1835;
+  box-shadow: 0 0 0 3px rgba(11, 24, 53, 0.08);
+}
