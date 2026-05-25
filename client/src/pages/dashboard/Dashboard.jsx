@@ -1,5 +1,5 @@
 import "./Dashboard.css";
-import Sidebar from "../../components/Sidebar";
+import Sidebar from "../../components/AdminSidebar";
 import Navbar from "../../components/Navbar";
 import {
   HiOutlineUsers,

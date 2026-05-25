@@ -2,6 +2,12 @@ import "./EditEmployee.css";
 import Sidebar from "../../components/Sidebar";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+
+import {
+  getEmployee,
+  updateEmployee,
+} from "../../api/employeeApi";
+
 import {
   HiOutlineArrowLeft,
   HiOutlineChevronDown,
@@ -28,43 +34,121 @@ const defaultDepartments = [
 
 function EditEmployee() {
   const { id } = useParams();
+
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState(null);
 
   useEffect(() => {
-    const employees = JSON.parse(localStorage.getItem("employees")) || [];
 
-    const employee = employees.find(
-      (emp) => String(emp.id || emp._id) === String(id)
-    );
+    const fetchEmployee = async () => {
 
-    if (employee) {
-      const isDefaultDepartment = defaultDepartments.some(
-        (department) => department.value === employee.department
-      );
+      try {
 
-      setFormData({
-        ...employee,
-        department: isDefaultDepartment ? employee.department : "Other",
-        customDepartment: isDefaultDepartment ? "" : employee.department || "",
-        position: employee.position || employee.role || "",
-        currency: employee.currency || "",
-        nationalId: employee.nationalId || "",
-        bankName: employee.bankName || "",
-        branch: employee.branch || "",
-        accountNumber: employee.accountNumber || "",
-        swiftCode: employee.swiftCode || "",
-        notes: employee.notes || "",
-      });
-    }
+        const employee = await getEmployee(id);
+
+        const employeeData =
+          employee.employee || employee;
+
+        const isDefaultDepartment =
+          defaultDepartments.some(
+            (department) =>
+              department.value ===
+              employeeData.department
+          );
+
+        setFormData({
+          ...employeeData,
+
+          firstName:
+            employeeData.first_name || "",
+
+          lastName:
+            employeeData.last_name || "",
+
+          email:
+            employeeData.email || "",
+
+          phone:
+            employeeData.phone || "",
+
+          address:
+            employeeData.address || "",
+
+          branch:
+            employeeData.branch || "",
+
+          currency:
+            employeeData.currency || "",
+
+          status:
+            employeeData.status || "Active",
+
+          department:
+            isDefaultDepartment
+              ? employeeData.department
+              : "Other",
+
+          customDepartment:
+            isDefaultDepartment
+              ? ""
+              : employeeData.department || "",
+
+          position:
+            employeeData.position ||
+            employeeData.role ||
+            "",
+
+          employmentType:
+            employeeData.employment_type ||
+            "Full-time",
+
+          hireDate:
+            employeeData.hire_date || "",
+
+          annualSalary:
+            employeeData.annual_salary || "",
+
+          nationalId:
+            employeeData.national_id || "",
+
+          bankName:
+            employeeData.bank_name || "",
+
+          accountNumber:
+            employeeData.account_number || "",
+
+          swiftCode:
+            employeeData.swift_code || "",
+
+          emergencyContact:
+            employeeData.emergency_contact || "",
+
+          notes:
+            employeeData.notes || "",
+        });
+
+      } catch (error) {
+
+        console.error(error);
+      }
+    };
+
+    fetchEmployee();
+
   }, [id]);
 
   const handleChange = (e) => {
+
     const { name, value } = e.target;
 
     setFormData((prev) => {
-      if (name === "department" && value !== "Other") {
+
+      if (
+        name === "department" &&
+        value !== "Other"
+      ) {
+
         return {
           ...prev,
           department: value,
@@ -75,33 +159,57 @@ function EditEmployee() {
       return {
         ...prev,
         [name]: value,
-        role: name === "position" ? value : prev.role,
+        role:
+          name === "position"
+            ? value
+            : prev.role,
       };
     });
   };
 
-  const getDepartmentEmoji = (departmentValue) => {
-    if (departmentValue === "Other") return "📁";
+  const getDepartmentEmoji = (
+    departmentValue
+  ) => {
 
-    const foundDepartment = defaultDepartments.find(
-      (department) => department.value === departmentValue
+    if (departmentValue === "Other")
+      return "📁";
+
+    const foundDepartment =
+      defaultDepartments.find(
+        (department) =>
+          department.value ===
+          departmentValue
+      );
+
+    return (
+      foundDepartment?.emoji || "📁"
     );
-
-    return foundDepartment?.emoji || "📁";
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
+
     e.preventDefault();
 
-    let finalDepartment = formData.department;
+    let finalDepartment =
+      formData.department;
 
-    if (formData.department === "Other") {
-      if (!formData.customDepartment.trim()) {
-        alert("Please enter other department name.");
+    if (
+      formData.department === "Other"
+    ) {
+
+      if (
+        !formData.customDepartment.trim()
+      ) {
+
+        alert(
+          "Please enter other department name."
+        );
+
         return;
       }
 
-      finalDepartment = formData.customDepartment.trim();
+      finalDepartment =
+        formData.customDepartment.trim();
     }
 
     if (
@@ -111,54 +219,124 @@ function EditEmployee() {
       !finalDepartment ||
       !formData.position
     ) {
-      alert("Please fill in all required fields.");
+
+      alert(
+        "Please fill in all required fields."
+      );
+
       return;
     }
 
-    const departmentEmoji = getDepartmentEmoji(formData.department);
+    const departmentEmoji =
+      getDepartmentEmoji(
+        formData.department
+      );
 
-    const employees = JSON.parse(localStorage.getItem("employees")) || [];
+    try {
 
-    const updatedEmployee = {
-      ...formData,
-      name: `${formData.firstName || ""} ${formData.lastName || ""}`.trim(),
-      initials: `${formData.firstName?.charAt(0) || ""}${
-        formData.lastName?.charAt(0) || ""
-      }`.toUpperCase(),
-      department: finalDepartment,
-      departmentEmoji,
-      role: formData.position,
-      position: formData.position,
-    };
+      const updatedEmployee = {
 
-    const updatedEmployees = employees.map((employee) =>
-      String(employee.id || employee._id) === String(id)
-        ? updatedEmployee
-        : employee
-    );
+        first_name:
+          formData.firstName,
 
-    localStorage.setItem("employees", JSON.stringify(updatedEmployees));
+        last_name:
+          formData.lastName,
 
-    const savedDepartmentEmojis =
-      JSON.parse(localStorage.getItem("departmentEmojis")) || {};
+        name:
+          `${formData.firstName} ${formData.lastName}`,
 
-    localStorage.setItem(
-      "departmentEmojis",
-      JSON.stringify({
-        ...savedDepartmentEmojis,
-        [finalDepartment]: departmentEmoji,
-      })
-    );
+        initials:
+          `${formData.firstName?.charAt(0) || ""}${
+            formData.lastName?.charAt(0) || ""
+          }`.toUpperCase(),
 
-    navigate(`/employees/${id}`);
+        email:
+          formData.email,
+
+        phone:
+          formData.phone,
+
+        address:
+          formData.address,
+
+        emergency_contact:
+          formData.emergencyContact,
+
+        national_id:
+          formData.nationalId,
+
+        department:
+          finalDepartment,
+
+        department_emoji:
+          departmentEmoji,
+
+        role:
+          formData.position,
+
+        position:
+          formData.position,
+
+        employment_type:
+          formData.employmentType,
+
+        status:
+          formData.status,
+
+        hire_date:
+          formData.hireDate,
+
+        annual_salary:
+          formData.annualSalary,
+
+        currency:
+          formData.currency,
+
+        bank_name:
+          formData.bankName,
+
+        branch:
+          formData.branch,
+
+        account_number:
+          formData.accountNumber,
+
+        swift_code:
+          formData.swiftCode,
+
+        notes:
+          formData.notes,
+      };
+
+      await updateEmployee(
+        id,
+        updatedEmployee
+      );
+
+      navigate(
+        `/employees/${id}`
+      );
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert(
+        "Failed to update employee"
+      );
+    }
   };
 
   if (!formData) {
+
     return (
       <div className="edit-employee-page">
         <Sidebar />
+
         <main className="edit-employee-main">
-          <h2>Employee not found</h2>
+          <h2>
+            Employee not found
+          </h2>
         </main>
       </div>
     );
@@ -169,20 +347,42 @@ function EditEmployee() {
       <Sidebar />
 
       <main className="edit-employee-main">
-        <Link to={`/employees/${id}`} className="edit-employee-back">
+
+        <Link
+          to={`/employees/${id}`}
+          className="edit-employee-back"
+        >
           <HiOutlineArrowLeft size={20} />
-          <span>Back to Employee Details</span>
+
+          <span>
+            Back to Employee Details
+          </span>
         </Link>
 
-        <h1 className="edit-employee-title">Edit Employee</h1>
+        <h1 className="edit-employee-title">
+          Edit Employee
+        </h1>
 
-        <form className="edit-employee-form-wrap" onSubmit={handleSubmit}>
+        <form
+          className="edit-employee-form-wrap"
+          onSubmit={handleSubmit}
+        >
+
+          {/* PERSONAL */}
+
           <section className="edit-form-card">
-            <h2 className="edit-form-card-title">Personal Information</h2>
+
+            <h2 className="edit-form-card-title">
+              Personal Information
+            </h2>
 
             <div className="edit-form-grid two-cols">
+
               <div className="edit-form-group">
-                <label>First Name *</label>
+                <label>
+                  First Name *
+                </label>
+
                 <input
                   name="firstName"
                   value={formData.firstName || ""}
@@ -191,7 +391,10 @@ function EditEmployee() {
               </div>
 
               <div className="edit-form-group">
-                <label>Last Name *</label>
+                <label>
+                  Last Name *
+                </label>
+
                 <input
                   name="lastName"
                   value={formData.lastName || ""}
@@ -201,6 +404,7 @@ function EditEmployee() {
 
               <div className="edit-form-group">
                 <label>Email *</label>
+
                 <input
                   type="email"
                   name="email"
@@ -211,6 +415,7 @@ function EditEmployee() {
 
               <div className="edit-form-group">
                 <label>Phone</label>
+
                 <input
                   name="phone"
                   value={formData.phone || ""}
@@ -220,6 +425,7 @@ function EditEmployee() {
 
               <div className="edit-form-group full-width">
                 <label>Address</label>
+
                 <input
                   name="address"
                   value={formData.address || ""}
@@ -228,7 +434,10 @@ function EditEmployee() {
               </div>
 
               <div className="edit-form-group full-width">
-                <label>Emergency Contact</label>
+                <label>
+                  Emergency Contact
+                </label>
+
                 <input
                   name="emergencyContact"
                   value={formData.emergencyContact || ""}
@@ -237,7 +446,10 @@ function EditEmployee() {
               </div>
 
               <div className="edit-form-group full-width">
-                <label>National Identification Number</label>
+                <label>
+                  National Identification Number
+                </label>
+
                 <input
                   name="nationalId"
                   value={formData.nationalId || ""}
@@ -247,36 +459,63 @@ function EditEmployee() {
             </div>
           </section>
 
+          {/* EMPLOYMENT */}
+
           <section className="edit-form-card">
-            <h2 className="edit-form-card-title">Employment Details</h2>
+
+            <h2 className="edit-form-card-title">
+              Employment Details
+            </h2>
 
             <div className="edit-form-grid two-cols">
+
               <div className="edit-form-group">
-                <label>Department *</label>
+                <label>
+                  Department *
+                </label>
+
                 <div className="edit-select-wrap">
+
                   <select
                     name="department"
                     value={formData.department || ""}
                     onChange={handleChange}
                   >
-                    <option value="" disabled>
+
+                    <option
+                      value=""
+                      disabled
+                    >
                       Select department
                     </option>
 
-                    {defaultDepartments.map((department) => (
-                      <option key={department.value} value={department.value}>
-                        {department.label}
-                      </option>
-                    ))}
+                    {defaultDepartments.map(
+                      (department) => (
+                        <option
+                          key={department.value}
+                          value={department.value}
+                        >
+                          {department.label}
+                        </option>
+                      )
+                    )}
                   </select>
 
-                  <HiOutlineChevronDown size={20} className="edit-field-icon" />
+                  <HiOutlineChevronDown
+                    size={20}
+                    className="edit-field-icon"
+                  />
                 </div>
               </div>
 
               {formData.department === "Other" && (
+
                 <div className="edit-form-group">
-                  <label>Other Department Name *</label>
+
+                  <label>
+                    Other Department Name *
+                  </label>
+
                   <input
                     name="customDepartment"
                     value={formData.customDepartment || ""}
@@ -287,7 +526,10 @@ function EditEmployee() {
               )}
 
               <div className="edit-form-group">
-                <label>Position *</label>
+                <label>
+                  Position *
+                </label>
+
                 <input
                   name="position"
                   value={formData.position || ""}
@@ -296,43 +538,81 @@ function EditEmployee() {
               </div>
 
               <div className="edit-form-group">
-                <label>Employment Type</label>
+
+                <label>
+                  Employment Type
+                </label>
+
                 <div className="edit-select-wrap">
+
                   <select
                     name="employmentType"
                     value={formData.employmentType || "Full-time"}
                     onChange={handleChange}
                   >
-                    <option>Full-time</option>
-                    <option>Part-time</option>
-                    <option>Contract</option>
-                    <option>Intern</option>
+                    <option>
+                      Full-time
+                    </option>
+
+                    <option>
+                      Part-time
+                    </option>
+
+                    <option>
+                      Contract
+                    </option>
+
+                    <option>
+                      Intern
+                    </option>
                   </select>
 
-                  <HiOutlineChevronDown size={20} className="edit-field-icon" />
+                  <HiOutlineChevronDown
+                    size={20}
+                    className="edit-field-icon"
+                  />
                 </div>
               </div>
 
               <div className="edit-form-group">
+
                 <label>Status</label>
+
                 <div className="edit-select-wrap">
+
                   <select
                     name="status"
                     value={formData.status || "Active"}
                     onChange={handleChange}
                   >
-                    <option>Active</option>
-                    <option>On Leave</option>
-                    <option>Inactive</option>
+                    <option>
+                      Active
+                    </option>
+
+                    <option>
+                      On Leave
+                    </option>
+
+                    <option>
+                      Inactive
+                    </option>
                   </select>
 
-                  <HiOutlineChevronDown size={20} className="edit-field-icon" />
+                  <HiOutlineChevronDown
+                    size={20}
+                    className="edit-field-icon"
+                  />
                 </div>
               </div>
 
               <div className="edit-form-group">
-                <label>Hire Date</label>
+
+                <label>
+                  Hire Date
+                </label>
+
                 <div className="edit-input-icon-wrap">
+
                   <input
                     type="date"
                     name="hireDate"
@@ -340,12 +620,19 @@ function EditEmployee() {
                     onChange={handleChange}
                   />
 
-                  <HiOutlineCalendarDays size={20} className="edit-field-icon" />
+                  <HiOutlineCalendarDays
+                    size={20}
+                    className="edit-field-icon"
+                  />
                 </div>
               </div>
 
               <div className="edit-form-group">
-                <label>Annual Salary</label>
+
+                <label>
+                  Annual Salary
+                </label>
+
                 <input
                   type="number"
                   name="annualSalary"
@@ -355,11 +642,14 @@ function EditEmployee() {
               </div>
 
               <div className="edit-form-group">
-                <label>Currency</label>
+
+                <label>
+                  Currency
+                </label>
+
                 <input
                   type="text"
                   name="currency"
-                  placeholder="Example: BDT, USD, EUR"
                   value={formData.currency || ""}
                   onChange={handleChange}
                 />
@@ -367,60 +657,80 @@ function EditEmployee() {
             </div>
           </section>
 
+          {/* BANK */}
+
           <section className="edit-form-card">
-            <h2 className="edit-form-card-title">Bank Information</h2>
+
+            <h2 className="edit-form-card-title">
+              Bank Information
+            </h2>
 
             <div className="edit-form-grid two-cols">
+
               <div className="edit-form-group">
-                <label>Bank Name</label>
+                <label>
+                  Bank Name
+                </label>
+
                 <input
                   type="text"
                   name="bankName"
                   value={formData.bankName || ""}
                   onChange={handleChange}
-                  placeholder="Enter bank name"
                 />
               </div>
 
               <div className="edit-form-group">
-                <label>Branch</label>
+                <label>
+                  Branch
+                </label>
+
                 <input
                   type="text"
                   name="branch"
                   value={formData.branch || ""}
                   onChange={handleChange}
-                  placeholder="Enter branch name"
                 />
               </div>
 
               <div className="edit-form-group">
-                <label>Account Number</label>
+                <label>
+                  Account Number
+                </label>
+
                 <input
                   type="text"
                   name="accountNumber"
                   value={formData.accountNumber || ""}
                   onChange={handleChange}
-                  placeholder="Enter account number"
                 />
               </div>
 
               <div className="edit-form-group">
-                <label>SWIFT / BIC Code</label>
+                <label>
+                  SWIFT / BIC Code
+                </label>
+
                 <input
                   type="text"
                   name="swiftCode"
                   value={formData.swiftCode || ""}
                   onChange={handleChange}
-                  placeholder="Enter SWIFT/BIC code"
                 />
               </div>
             </div>
           </section>
 
+          {/* NOTES */}
+
           <section className="edit-form-card">
-            <h2 className="edit-form-card-title">Additional Notes</h2>
+
+            <h2 className="edit-form-card-title">
+              Additional Notes
+            </h2>
 
             <div className="edit-form-group">
+
               <textarea
                 name="notes"
                 value={formData.notes || ""}
@@ -431,17 +741,26 @@ function EditEmployee() {
           </section>
 
           <div className="edit-employee-actions">
+
             <button
               type="button"
               className="edit-btn-cancel"
-              onClick={() => navigate(`/employees/${id}`)}
+              onClick={() =>
+                navigate(`/employees/${id}`)
+              }
             >
               Cancel
             </button>
 
-            <button type="submit" className="edit-btn-submit">
+            <button
+              type="submit"
+              className="edit-btn-submit"
+            >
               <HiOutlineDocumentDuplicate size={18} />
-              <span>Save Changes</span>
+
+              <span>
+                Save Changes
+              </span>
             </button>
           </div>
         </form>

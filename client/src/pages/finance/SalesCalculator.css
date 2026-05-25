@@ -127,6 +127,10 @@
 .sales-records-header {
   padding: 18px 20px;
   border-bottom: 1px solid #eef2f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .sales-records-header h2 {
@@ -135,7 +139,43 @@
   font-weight: 800;
   color: #0f172a;
 }
+.sales-records-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
+.sales-records-actions select {
+  height: 38px;
+  min-width: 145px;
+  border: 1px solid #d9dfe7;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 0 12px;
+  color: #111827;
+  font-size: 13px;
+  outline: none;
+}
+
+.sales-export-btn {
+  height: 38px;
+  border: 1px solid #d9dfe7;
+  border-radius: 8px;
+  padding: 0 14px;
+  background: #059669;
+  color: #f1f2f5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.sales-export-btn:hover {
+  background: #135520;
+}
 .sales-table-wrap {
   overflow-x: auto;
 }
@@ -373,6 +413,191 @@
   font-weight: 800;
   cursor: pointer;
   margin-top: 6px;
+}
+
+.sales-records-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid #eef2f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.sales-records-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sales-records-actions select {
+  height: 38px;
+  min-width: 145px;
+  border: 1px solid #d9dfe7;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 0 12px;
+  color: #111827;
+  font-size: 13px;
+  outline: none;
+}
+
+.sales-import-btn,
+.sales-export-btn {
+  height: 38px;
+  border: none;
+  border-radius: 8px;
+  padding: 0 14px;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+
+.sales-import-btn {
+  background: #475569;
+}
+
+.sales-export-btn {
+  background: #059669;
+}
+
+.sales-import-btn:hover,
+.sales-export-btn:hover {
+  opacity: 0.9;
+}
+
+.sales-import-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 2000;
+}
+
+.sales-import-modal {
+  width: 100%;
+  max-width: 620px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+}
+
+.sales-import-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.sales-import-modal-header h3 {
+  margin: 0;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.sales-import-modal-header button {
+  border: none;
+  background: transparent;
+  font-size: 28px;
+  line-height: 1;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.sales-import-dropzone {
+  min-height: 240px;
+  border: 2px dashed #07639ce5;
+  border-radius: 14px;
+  background: #f8fbff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.2s ease;
+  padding: 20px;
+}
+
+.sales-import-dropzone.active {
+  background: #f1f5f9;
+  border-color: #0b1835;
+}
+
+.sales-import-dropzone-icon {
+  font-size: 34px;
+  color: #07639ce5;
+}
+
+.sales-import-dropzone p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.sales-import-dropzone p span {
+  color: #07639ce5;
+  font-weight: 800;
+}
+
+.sales-import-selected-file {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sales-import-selected-file strong {
+  color: #0f172a;
+  font-size: 15px;
+  word-break: break-word;
+}
+
+.sales-import-selected-file small {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.sales-import-modal-footer {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sales-import-modal-footer p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sales-import-upload-btn {
+  height: 42px;
+  border: none;
+  border-radius: 10px;
+  padding: 0 22px;
+  background: #07639ce5;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sales-import-upload-btn:hover {
+  opacity: 0.92;
 }
 
 @media (max-width: 1100px) {

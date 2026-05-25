@@ -381,7 +381,9 @@
   font-size: 11px;
   font-weight: 600;
 }
-
+.daily-task-added-by.other-user {
+  color: #1672ce;
+}
 .daily-task-actions {
   display: flex;
   align-items: flex-start;

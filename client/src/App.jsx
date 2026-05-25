@@ -1,4 +1,11 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import AdminRoute
+  from "./components/AdminRoute";
 import Dashboard from "./pages/dashboard/Dashboard";
 import Employees from "./pages/employees/Employees";
 import AddEmployee from "./pages/employees/AddEmployee";
@@ -13,26 +20,211 @@ import OfficeNotices from "./pages/officeNotices/OfficeNotices";
 import DailyTaskList from "./pages/TaskTracking/DailyTaskList";
 import MonthlyTask from "./pages/TaskTracking/MonthlyTask";
 import SalesCalculator from "./pages/finance/SalesCalculator";
-// <Route path="/employees/:id" element={<EmployeeDetails />} />
+import ContactList from "./pages/ContactList/ContactList";
+import Notifications from "./pages/notifications/Notifications";
+import UserManagement from "./pages/userManagement/UserManagement";
+import OfficeSetup from "./pages/officeSetup/OfficeSetup";
+import Login from "./pages/auth/Login";
+
+import ProtectedRoute from "./components/ProtectedRoute";
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/employees" element={<Employees />} />
-        <Route path="/employees/add" element={<AddEmployee />} />
-        <Route path="/employees/:id" element={<EmployeeDetails />} />
-        <Route path="/departments" element={<Departments />} />
-        <Route path="/employees/edit/:id" element={<EditEmployee />} />
-        <Route path="/attendance" element={<Attendance />} />
-        <Route path="/self-attendance" element={<SelfAttendance />} />
-        <Route path="/task-management" element={<TaskManagement />} />
-        <Route path="/leave-requests" element={<LeaveRequests />} />
-        <Route path="/office-notices" element={<OfficeNotices />} />
-        <Route path="/daily-task-list" element={<DailyTaskList />} />
-        <Route path="/monthly-tasks" element={<MonthlyTask />} />
-        <Route path="/sales-calculator" element={<SalesCalculator />} />
+
+        
+
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        
+
+        <Route
+          path="/"
+          element={<Navigate to="/dashboard" />}
+        />
+
+        
+
+        <Route
+          path="/dashboard"
+          element={
+            <AdminRoute>
+              <Dashboard />
+            </AdminRoute>
+          }
+        />
+
+        
+
+        <Route
+          path="/employees"
+          element={
+            <AdminRoute>
+              <Employees />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/employees/add"
+          element={
+            <AdminRoute>
+              <AddEmployee />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/employees/:id"
+          element={
+            <AdminRoute>
+              <EmployeeDetails />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/employees/edit/:id"
+          element={
+            <AdminRoute>
+              <EditEmployee />
+            </AdminRoute>
+          }
+        />
+
+        
+
+        <Route
+          path="/departments"
+          element={
+            <AdminRoute>
+              <Departments />
+            </AdminRoute>
+          }
+        />
+
+        
+
+        <Route
+          path="/attendance"
+          element={
+            <AdminRoute>
+              <Attendance />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/self-attendance"
+          element={
+            <ProtectedRoute>
+              <SelfAttendance />
+            </ProtectedRoute>
+          }
+        />
+
+        
+
+        <Route
+          path="/task-management"
+          element={
+            <ProtectedRoute>
+              <TaskManagement />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/daily-task-list"
+          element={
+            <ProtectedRoute>
+              <DailyTaskList />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/monthly-tasks"
+          element={
+            <ProtectedRoute>
+              <MonthlyTask />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/user-management"
+          element={
+            <AdminRoute>
+              <UserManagement />
+            </AdminRoute>
+          }
+        />
+
+
+        <Route
+          path="/leave-requests"
+          element={
+            <ProtectedRoute>
+              <LeaveRequests />
+            </ProtectedRoute>
+          }
+        />
+
+        
+
+        <Route
+          path="/office-notices"
+          element={
+            <ProtectedRoute>
+              <OfficeNotices />
+            </ProtectedRoute>
+          }
+        />
+
+        
+
+        <Route
+          path="/sales-calculator"
+          element={
+            <AdminRoute>
+              <SalesCalculator />
+            </AdminRoute>
+          }
+        />
+
+        
+
+        <Route
+          path="/contact-list"
+          element={
+            <ProtectedRoute>
+              <ContactList />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/office-setup"
+          element={
+            <AdminRoute>
+              <OfficeSetup />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <Notifications />
+            </ProtectedRoute>
+          }
+        />
+
       </Routes>
     </BrowserRouter>
   );

@@ -1,134 +1,178 @@
-import { useState, useContext } from "react";
-import { AuthContext } from "../../context/AuthContext";
-import API from "../../services/api";
-import { useNavigate, Link } from "react-router-dom";
+import "./Login.css";
+
+import { useState } from "react";
+
+import {
+  useNavigate,
+} from "react-router-dom";
+
+import { loginUser } from "../../api/authApi";
+
+import { useAuth } from "../../context/AuthContext";
 
 function Login() {
 
-  const [role,setRole] = useState("employee");
-  const [email,setEmail] = useState("");
-  const [password,setPassword] = useState("");
+  const navigate =
+    useNavigate();
 
-  const { login } = useContext(AuthContext);
+  const {
+    setCurrentUser,
+  } = useAuth();
 
-  const navigate = useNavigate();
+  const [
+    loading,
+    setLoading,
+  ] = useState(false);
 
-  const handleLogin = async(e)=>{
+  const [
+    formData,
+    setFormData,
+  ] = useState({
+    username: "",
+    password: "",
+  });
 
-    e.preventDefault();
+  const handleChange = (e) => {
 
-    try{
-
-      const res = await API.post("/auth/login",{
-        email,
-        password,
-        role
-      });
-
-      login(res.data);
-
-      navigate("/dashboard");
-
-    }catch{
-
-      alert("Login failed");
-
-    }
-
+    setFormData({
+      ...formData,
+      [e.target.name]:
+        e.target.value,
+    });
   };
 
-  return(
+  const handleSubmit =
+    async (e) => {
 
-    <div className="flex h-screen">
+      e.preventDefault();
 
-      {/* LEFT LOGIN */}
+      if (
+        !formData.username ||
+        !formData.password
+      ) {
 
-      <div className="w-1/2 flex items-center justify-center bg-white">
+        alert(
+          "Please fill all fields"
+        );
 
-        <div className="w-96">
+        return;
+      }
 
-          <h1 className="text-3xl font-bold text-center mb-6">
-            HRMS
-          </h1>
+      try {
 
-          {/* ROLE SWITCH */}
+        setLoading(true);
 
-          <div className="flex justify-center mb-6">
+        const data =
+          await loginUser(
+            formData
+          );
 
-            <button
-              onClick={()=>setRole("admin")}
-              className={`px-4 py-2 ${
-                role==="admin" ? "border-b-2 border-blue-500" : ""
-              }`}
-            >
-              Administrator
-            </button>
+        console.log(
+          "LOGIN RESPONSE:",
+          data
+        );
 
-            <button
-              onClick={()=>setRole("employee")}
-              className={`px-4 py-2 ${
-                role==="employee" ? "border-b-2 border-blue-500" : ""
-              }`}
-            >
-              Employee
-            </button>
+        /* SAVE TOKEN */
 
-          </div>
+        localStorage.setItem(
+          "token",
+          data.token
+        );
 
-          <form onSubmit={handleLogin} className="space-y-4">
+        /* SAVE USER */
 
-            <input
-              type="email"
-              placeholder="Email Address"
-              className="w-full border p-2 rounded"
-              onChange={(e)=>setEmail(e.target.value)}
-            />
+        localStorage.setItem(
+          "user",
+          JSON.stringify(
+            data.user
+          )
+        );
 
-            <input
-              type="password"
-              placeholder="Password"
-              className="w-full border p-2 rounded"
-              onChange={(e)=>setPassword(e.target.value)}
-            />
+        /* UPDATE AUTH STATE */
 
-            <button className="w-full bg-blue-600 text-white p-2 rounded">
-              Sign In
-            </button>
+        setCurrentUser(
+          data.user
+        );
 
-          </form>
+        /* REDIRECT */
 
-          <p className="text-center mt-4">
+        navigate(
+          "/dashboard"
+        );
 
-            No account?
+      } catch (error) {
 
-            <Link
-              to="/register"
-              className="text-blue-500 ml-1"
-            >
-              Register
-            </Link>
+        console.log(error);
 
-          </p>
+        alert(
+          error?.response?.data ||
+          "Login failed"
+        );
 
-        </div>
+      } finally {
 
-      </div>
+        setLoading(false);
+      }
+    };
 
-      {/* RIGHT SIDE */}
+  return (
 
-      <div className="w-1/2 bg-blue-100 flex items-center justify-center">
+    <div className="login-page">
 
-        <img
-          src="/hr-illustration.png"
-          className="w-2/3"
+      <form
+        className="login-box"
+        onSubmit={handleSubmit}
+      >
+
+        <h1>
+          Premier Trade
+          Syndicate
+        </h1>
+
+        <p>
+          Employee Management
+          System
+        </p>
+
+        <input
+          type="text"
+          name="username"
+          placeholder="Username"
+          value={
+            formData.username
+          }
+          onChange={
+            handleChange
+          }
         />
 
-      </div>
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          value={
+            formData.password
+          }
+          onChange={
+            handleChange
+          }
+        />
+
+        <button
+          type="submit"
+          disabled={loading}
+        >
+
+          {loading
+            ? "Logging in..."
+            : "Login"}
+
+        </button>
+
+      </form>
 
     </div>
-
   );
-
 }
 
 export default Login;

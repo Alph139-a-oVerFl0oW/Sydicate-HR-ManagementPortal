@@ -400,3 +400,13 @@
     grid-column: auto;
   }
 }
+.leave-reason {
+
+  margin-top: 8px;
+
+  font-size: 14px;
+
+  color: #64748b;
+
+  line-height: 1.5;
+}

@@ -1,6 +1,8 @@
 import "./MonthlyTask.css";
 import Sidebar from "../../components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
+import { getEmployees } from "../../api/employeeApi";
+import { getDailyTasks } from "../../api/dailyTaskApi";
 import {
   HiOutlineCalendarDays,
   HiOutlineCheckCircle,
@@ -25,46 +27,30 @@ function MonthlyTask() {
   const [expandedEmployeeId, setExpandedEmployeeId] = useState(null);
 
   useEffect(() => {
-    const loadData = () => {
+    const loadData = async () => {
       try {
-        const savedEmployees = JSON.parse(localStorage.getItem("employees")) || [];
-        setEmployees(Array.isArray(savedEmployees) ? savedEmployees : []);
-      } catch {
+        const employeesData = await getEmployees();
+        const tasksData = await getDailyTasks();
+
+        setEmployees(
+          Array.isArray(employeesData)
+            ? employeesData
+            : []
+        );
+
+        setDailyTasks(
+          Array.isArray(tasksData)
+            ? tasksData
+            : []
+        );
+      } catch (error) {
+        console.log(error);
         setEmployees([]);
+        setDailyTasks([]);
       }
-
-      const possibleKeys = [
-        "dailyTasks",
-        "employeeDailyTasks",
-        "daily-task-list",
-        "tasksDaily",
-      ];
-
-      let foundTasks = [];
-
-      for (const key of possibleKeys) {
-        try {
-          const savedTasks = JSON.parse(localStorage.getItem(key)) || [];
-          if (Array.isArray(savedTasks) && savedTasks.length > 0) {
-            foundTasks = savedTasks;
-            break;
-          }
-        } catch {
-          // ignore bad localStorage data
-        }
-      }
-
-      setDailyTasks(Array.isArray(foundTasks) ? foundTasks : []);
     };
 
     loadData();
-    window.addEventListener("storage", loadData);
-    window.addEventListener("focus", loadData);
-
-    return () => {
-      window.removeEventListener("storage", loadData);
-      window.removeEventListener("focus", loadData);
-    };
   }, []);
 
   const getEmployeeId = (employee) => String(employee?.id || employee?._id || "");
@@ -80,23 +66,23 @@ function MonthlyTask() {
       .toUpperCase();
 
   const getTaskEmployeeId = (task) =>
-    String(
-      task?.employeeId ||
-        task?.empId ||
-        task?.userId ||
-        task?.assignedTo ||
-        task?.employee?.id ||
-        task?.employee?._id ||
-        ""
-    );
+    String(task?.employee_id || "");
 
-  const getTaskDate = (task) => task?.date || task?.taskDate || "";
+  const getTaskDate = (task) =>
+    task?.task_date || "";
+
+  const getTaskStartTime = (task) =>
+    task?.start_time || "";
+
+  const getTaskEndTime = (task) =>
+    task?.end_time || "";
+
+  
   const getTaskTitle = (task) => task?.title || task?.taskTitle || "Untitled Task";
   const getTaskDescription = (task) => task?.description || task?.notes || "";
   const getTaskCategory = (task) => task?.category || "Other";
   const getTaskStatus = (task) => task?.status || "Pending";
-  const getTaskStartTime = (task) => task?.startTime || "";
-  const getTaskEndTime = (task) => task?.endTime || "";
+  
 
   const parseTimeToMinutes = (timeString) => {
     if (!timeString) return null;
@@ -116,13 +102,17 @@ function MonthlyTask() {
       return hour * 60 + minute;
     }
 
-    // 24-hour: 14:30
-    const match24 = value.match(/^(\d{1,2}):(\d{2})$/);
+    const match24 = value.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
     if (match24) {
       const hour = Number(match24[1]);
       const minute = Number(match24[2]);
 
-      if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59) {
+      if (
+        hour >= 0 &&
+        hour <= 23 &&
+        minute >= 0 &&
+        minute <= 59
+      ) {
         return hour * 60 + minute;
       }
     }
@@ -131,32 +121,25 @@ function MonthlyTask() {
   };
 
   const getTaskMinutes = (task) => {
-    if (
-      typeof task?.durationMinutes === "number" &&
-      !Number.isNaN(task.durationMinutes)
-    ) {
-      return task.durationMinutes;
+    const savedMinutes =
+      Number(task?.duration_minutes) || 0;
+
+    if (savedMinutes > 0) {
+      return savedMinutes;
     }
 
-    const startMinutes = parseTimeToMinutes(getTaskStartTime(task));
-    const endMinutes = parseTimeToMinutes(getTaskEndTime(task));
+    const startMinutes =
+      parseTimeToMinutes(getTaskStartTime(task));
+
+    const endMinutes =
+      parseTimeToMinutes(getTaskEndTime(task));
 
     if (
       startMinutes !== null &&
       endMinutes !== null &&
-      endMinutes >= startMinutes
+      endMinutes > startMinutes
     ) {
       return endMinutes - startMinutes;
-    }
-
-    const durationText = task?.duration || task?.durationLabel || "";
-    const hourMatch = String(durationText).match(/(\d+)\s*h/i);
-    const minuteMatch = String(durationText).match(/(\d+)\s*m/i);
-
-    if (hourMatch || minuteMatch) {
-      const hours = hourMatch ? Number(hourMatch[1]) : 0;
-      const minutes = minuteMatch ? Number(minuteMatch[1]) : 0;
-      return hours * 60 + minutes;
     }
 
     return 0;

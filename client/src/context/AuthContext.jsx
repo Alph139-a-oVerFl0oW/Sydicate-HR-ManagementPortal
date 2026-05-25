@@ -1,26 +1,97 @@
-import { createContext, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
-export const AuthContext = createContext();
+const AuthContext =
+  createContext();
 
-function AuthProvider({ children }) {
+export function AuthProvider({
+  children,
+}) {
 
-  const [user, setUser] = useState(null);
+  const [
+    currentUser,
+    setCurrentUser,
+  ] = useState(null);
 
-  const login = (data) => {
-    setUser(data);
-    localStorage.setItem("token", data.token);
-  };
+  const [
+    loading,
+    setLoading,
+  ] = useState(true);
+
+  /* LOAD USER ON APP START */
+
+  useEffect(() => {
+
+    try {
+
+      const storedUser =
+        localStorage.getItem(
+          "user"
+        );
+
+      if (storedUser) {
+
+        setCurrentUser(
+          JSON.parse(storedUser)
+        );
+      }
+
+    } catch (error) {
+
+      console.log(
+        "Auth load error:",
+        error
+      );
+    }
+
+    setLoading(false);
+
+  }, []);
+
+  /* LOGOUT */
 
   const logout = () => {
-    setUser(null);
-    localStorage.removeItem("token");
+
+    localStorage.removeItem(
+      "token"
+    );
+
+    localStorage.removeItem(
+      "user"
+    );
+
+    setCurrentUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+
+    <AuthContext.Provider
+      value={{
+
+        currentUser,
+
+        setCurrentUser,
+
+        logout,
+
+        loading,
+
+      }}
+    >
+
       {children}
+
     </AuthContext.Provider>
   );
 }
 
-export default AuthProvider;
+export function useAuth() {
+
+  return useContext(
+    AuthContext
+  );
+}

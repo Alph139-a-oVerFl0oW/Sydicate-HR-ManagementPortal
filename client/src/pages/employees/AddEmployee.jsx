@@ -2,6 +2,7 @@ import "./AddEmployee.css";
 import Sidebar from "../../components/Sidebar";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { createEmployee } from "../../api/employeeApi";
 import {
   HiOutlineArrowLeft,
   HiOutlineChevronDown,
@@ -87,83 +88,138 @@ function AddEmployee() {
     return foundDepartment?.emoji || "📁";
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e) => {
 
-    let finalDepartment = formData.department;
+  e.preventDefault();
 
-    if (formData.department === "Other") {
-      if (!formData.customDepartment.trim()) {
-        alert("Please enter other department name.");
-        return;
-      }
+  let finalDepartment =
+    formData.department;
 
-      finalDepartment = formData.customDepartment.trim();
-    }
+  if (formData.department === "Other") {
 
-    if (
-      !formData.firstName ||
-      !formData.lastName ||
-      !formData.email ||
-      !finalDepartment ||
-      !formData.position
-    ) {
-      alert("Please fill in all required fields.");
+    if (!formData.customDepartment.trim()) {
+
+      alert(
+        "Please enter other department name."
+      );
+
       return;
     }
 
-    const departmentEmoji = getDepartmentEmoji(formData.department);
+    finalDepartment =
+      formData.customDepartment.trim();
+  }
 
-    const newEmployee = {
-      id: Date.now(),
-      initials: getInitials(formData.firstName, formData.lastName),
-      name: `${formData.firstName} ${formData.lastName}`,
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      email: formData.email,
-      phone: formData.phone,
-      address: formData.address,
-      emergencyContact: formData.emergencyContact,
-      nationalId: formData.nationalId,
-      department: finalDepartment,
-      departmentEmoji,
+  if (
+    !formData.firstName ||
+    !formData.lastName ||
+    !formData.email ||
+    !finalDepartment ||
+    !formData.position
+  ) {
 
-      role: formData.position,
-      position: formData.position,
-
-      employmentType: formData.employmentType,
-      status: formData.status,
-      hireDate: formData.hireDate,
-      annualSalary: formData.annualSalary,
-      currency: formData.currency,
-
-      bankName: formData.bankName,
-      branch: formData.branch,
-      accountNumber: formData.accountNumber,
-      swiftCode: formData.swiftCode,
-
-      notes: formData.notes,
-    };
-
-    const savedEmployees = JSON.parse(localStorage.getItem("employees")) || [];
-
-    localStorage.setItem(
-      "employees",
-      JSON.stringify([...savedEmployees, newEmployee])
+    alert(
+      "Please fill in all required fields."
     );
 
-    const savedDepartmentEmojis =
-      JSON.parse(localStorage.getItem("departmentEmojis")) || {};
+    return;
+  }
 
-    localStorage.setItem(
-      "departmentEmojis",
-      JSON.stringify({
-        ...savedDepartmentEmojis,
-        [finalDepartment]: departmentEmoji,
-      })
+  try {
+
+    const departmentEmoji =
+      getDepartmentEmoji(
+        formData.department
+      );
+
+    const employeeData = {
+
+      initials: getInitials(
+        formData.firstName,
+        formData.lastName
+      ),
+
+      name:
+        `${formData.firstName} ${formData.lastName}`,
+
+      first_name:
+        formData.firstName,
+
+      last_name:
+        formData.lastName,
+
+      email:
+        formData.email,
+
+      phone:
+        formData.phone,
+
+      address:
+        formData.address,
+
+      emergency_contact:
+        formData.emergencyContact,
+
+      national_id:
+        formData.nationalId,
+
+      department:
+        finalDepartment,
+
+      department_emoji:
+        departmentEmoji,
+
+      role:
+        formData.position,
+
+      position:
+        formData.position,
+
+      employment_type:
+        formData.employmentType,
+
+      status:
+        formData.status,
+
+      hire_date:
+        formData.hireDate,
+
+      annual_salary:
+        formData.annualSalary,
+
+      currency:
+        formData.currency,
+
+      bank_name:
+        formData.bankName,
+
+      branch:
+        formData.branch,
+
+      account_number:
+        formData.accountNumber,
+
+      swift_code:
+        formData.swiftCode,
+
+      notes:
+        formData.notes,
+    };
+
+    await createEmployee(
+      employeeData
     );
 
     navigate("/employees");
+
+  } catch (error) {
+
+    console.log(error);
+
+    alert(
+      "Failed to add employee"
+    );
+  }
   };
 
   return (

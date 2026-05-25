@@ -2,6 +2,15 @@ import "./Attendance.css";
 import Sidebar from "../../components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
 import {
+  getAttendance,
+  createAttendance,
+  updateAttendance,
+  deleteAttendance,
+} from "../../api/attendanceApi";
+
+import { getEmployees } from "../../api/employeeApi";
+import { getOfficeSetup } from "../../api/officeSetupApi";
+import {
   HiOutlinePlus,
   HiOutlineMagnifyingGlass,
   HiOutlinePencil,
@@ -11,14 +20,7 @@ import {
 
 const statuses = ["Present", "Late", "Absent", "Half Day", "Remote"];
 
-const getStoredArray = (key) => {
-  try {
-    const data = JSON.parse(localStorage.getItem(key));
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-};
+
 
 function Attendance() {
   const [employees, setEmployees] = useState([]);
@@ -27,6 +29,7 @@ function Attendance() {
   const [dateFilter, setDateFilter] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [officeSetup, setOfficeSetup] = useState(null);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -39,16 +42,35 @@ function Attendance() {
     status: "Present",
   });
 
+  const fetchAttendance = async () => {
+
+    try {
+      const setupData = await getOfficeSetup();
+       setOfficeSetup(setupData);
+      const employeeData =
+        await getEmployees();
+
+      setEmployees(employeeData);
+
+      const attendanceData =
+        await getAttendance();
+
+      setRecords(attendanceData);
+
+      setDateFilter(today);
+
+    } catch (error) {
+
+      console.log(error);
+    }
+  };
+
   useEffect(() => {
-    setEmployees(getStoredArray("employees"));
-    setRecords(getStoredArray("attendance"));
-    setDateFilter(today);
+
+    fetchAttendance();
+
   }, []);
 
-  const saveRecords = (updatedRecords) => {
-    setRecords(updatedRecords);
-    localStorage.setItem("attendance", JSON.stringify(updatedRecords));
-  };
 
   const getEmployeeName = (employeeId, record) => {
     const employee = employees.find(
@@ -58,8 +80,50 @@ function Attendance() {
     return employee?.name || record?.employeeName || "Unknown Employee";
   };
 
+  const normalizeAttendance = (record) => {
+
+    return {
+
+      id: record.id,
+
+      employeeId:
+        record.employee_id,
+
+      employeeName:
+        record.employee_name,
+
+      date:
+        record.attendance_date,
+
+      checkIn:
+        record.check_in,
+
+      checkOut:
+        record.check_out,
+
+      status:
+        record.status,
+
+      source:
+        record.source,
+      checkInAddress:
+        record.check_in_address || "",
+
+      checkOutAddress:
+        record.check_out_address || "",
+
+      checkInPhoto:
+        record.check_in_photo || "",
+
+      checkOutPhoto:
+        record.check_out_photo || "",
+    };
+  };
+
   const filteredRecords = useMemo(() => {
-    return records.filter((record) => {
+        return records
+      .map(normalizeAttendance)
+      .filter((record) => {
       const employeeName = getEmployeeName(
         record.employeeId,
         record
@@ -113,12 +177,26 @@ function Attendance() {
     setShowModal(true);
   };
 
-  const handleDelete = (id) => {
-    const confirmed = window.confirm("Delete this attendance record?");
+  const handleDelete = async (id) => {
+
+    const confirmed = window.confirm(
+      "Delete this attendance record?"
+    );
+
     if (!confirmed) return;
 
-    const updatedRecords = records.filter((record) => record.id !== id);
-    saveRecords(updatedRecords);
+    try {
+
+      await deleteAttendance(id);
+
+      fetchAttendance();
+
+    } catch (error) {
+
+      console.log(error);
+
+      alert("Failed to delete attendance");
+    }
   };
 
   const handleChange = (e) => {
@@ -144,61 +222,118 @@ function Attendance() {
     }));
   };
 
-  const handleStatusChangeInTable = (recordId, newStatus) => {
-    const updatedRecords = records.map((record) =>
-      record.id === recordId
-        ? {
-            ...record,
-            status: newStatus,
-          }
-        : record
-    );
+  const handleStatusChangeInTable = async (
+    recordId,
+    newStatus
+  ) => {
 
-    saveRecords(updatedRecords);
-  };
+    try {
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (!formData.employeeId || !formData.date || !formData.status) {
-      alert("Please fill in all required fields.");
-      return;
-    }
-
-    if (editingId) {
-      const updatedRecords = records.map((record) =>
-        record.id === editingId
-          ? {
-              ...record,
-              employeeId: formData.employeeId,
-              employeeName:
-                formData.employeeName ||
-                getEmployeeName(formData.employeeId, record),
-              date: formData.date,
-              checkIn: formData.checkIn,
-              checkOut: formData.checkOut,
-              status: formData.status,
-            }
-          : record
+      await updateAttendance(
+        recordId,
+        {
+          status: newStatus,
+        }
       );
 
-      saveRecords(updatedRecords);
-    } else {
-      const newRecord = {
-        id: Date.now(),
-        employeeId: formData.employeeId,
-        employeeName: formData.employeeName,
-        date: formData.date,
-        checkIn: formData.checkIn,
-        checkOut: formData.checkOut,
-        status: formData.status,
-        source: "admin",
-      };
+      fetchAttendance();
 
-      saveRecords([...records, newRecord]);
+    } catch (error) {
+
+      console.log(error);
+
+      alert("Failed to update status");
     }
+  };
 
-    setShowModal(false);
+  const handleSubmit = async (e) => {
+
+    e.preventDefault();
+
+    if (
+      !formData.employeeId ||
+      !formData.date ||
+      !formData.status
+    ) {
+
+      alert(
+        "Please fill in all required fields."
+      );
+
+      return;
+    }
+    const alreadyExists = filteredRecords.some(
+      (record) =>
+        String(record.employeeId) === String(formData.employeeId) &&
+        record.date === formData.date &&
+        record.id !== editingId
+    );
+
+    if (alreadyExists) {
+
+      alert(
+        "Attendance already exists for this employee on this date."
+      );
+
+      return;
+    }
+    const isManualRemote =
+      formData.status === "Remote";
+
+    const officeAddress =
+      officeSetup?.office_location || "";
+
+    const payload = {
+      employee_id: formData.employeeId,
+      employee_name: formData.employeeName,
+      attendance_date: formData.date,
+      check_in: formData.checkIn,
+      check_out: formData.checkOut,
+      status: formData.status,
+      source: "admin",
+
+      check_in_address:
+        !isManualRemote && formData.checkIn
+          ? officeAddress
+          : "",
+
+      check_out_address:
+        !isManualRemote && formData.checkOut
+          ? officeAddress
+          : "",
+
+      check_in_photo: "",
+      check_out_photo: "",
+    };
+
+    try {
+
+      if (editingId) {
+
+        await updateAttendance(
+          editingId,
+          payload
+        );
+
+      } else {
+
+        await createAttendance(
+          payload
+        );
+      }
+
+      fetchAttendance();
+
+      setShowModal(false);
+
+    } catch (error) {
+
+      console.log(error);
+
+      alert(
+        "Failed to save attendance"
+      );
+    }
   };
 
   return (
@@ -282,6 +417,8 @@ function Attendance() {
                 <th>DATE</th>
                 <th>CHECK IN</th>
                 <th>CHECK OUT</th>
+                <th>ADDRESS</th>
+                <th>PHOTOS</th>
                 <th>STATUS</th>
                 <th>ACTION</th>
               </tr>
@@ -296,6 +433,45 @@ function Attendance() {
                     <td>{record.date}</td>
                     <td>{record.checkIn || "N/A"}</td>
                     <td>{record.checkOut || "N/A"}</td>
+
+                    <td>
+                      {record.checkInAddress || record.checkOutAddress ? (
+                        <div className="attendance-address-cell">
+                          {record.checkInAddress && (
+                            <p>
+                              <strong>In:</strong> {record.checkInAddress}
+                            </p>
+                          )}
+
+                          {record.checkOutAddress && (
+                            <p>
+                              <strong>Out:</strong> {record.checkOutAddress}
+                            </p>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="attendance-manual-empty">—</span>
+                      )}
+                    </td>
+
+                    <td>
+                      {record.source === "self" ? (
+                        <div className="attendance-photo-cell">
+                          {record.checkInPhoto && (
+                            <img src={record.checkInPhoto} alt="Check In" />
+                          )}
+
+                          {record.checkOutPhoto && (
+                            <img src={record.checkOutPhoto} alt="Check Out" />
+                          )}
+                        </div>
+                      ) : (
+                        <span className="attendance-manual-badge">
+                          Manual Record
+                        </span>
+                      )}
+                    </td>
+
                     <td>
                       <select
                         className={`attendance-status-select ${record.status
@@ -328,7 +504,7 @@ function Attendance() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7" className="attendance-empty">
+                  <td colSpan="9" className="attendance-empty">
                     No attendance records found.
                   </td>
                 </tr>
@@ -357,7 +533,6 @@ function Attendance() {
                     name="employeeId"
                     value={formData.employeeId}
                     onChange={handleChange}
-                    disabled={!!editingId}
                   >
                     <option value="">Select employee</option>
 

@@ -1,0 +1,498 @@
+import "./LeaveRequests.css";
+import Sidebar from "../../components/Sidebar";
+import { useEffect, useMemo, useState } from "react";
+import {
+  HiOutlinePlus,
+  HiOutlineXMark,
+  HiOutlineChevronDown,
+  HiOutlineCheck,
+  HiOutlineXMark as HiClose,
+  HiOutlineEye,
+  HiOutlinePencil,
+  HiOutlineTrash,
+} from "react-icons/hi2";
+
+const LEAVE_TYPES = ["Annual", "Sick", "Personal", "Casual", "Emergency"];
+const STATUS_OPTIONS = ["All Status", "Pending", "Approved", "Rejected"];
+
+function LeaveRequests() {
+  const [employees, setEmployees] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("All Status");
+
+  const [showModal, setShowModal] = useState(false);
+  const [editingRequest, setEditingRequest] = useState(null);
+  const [viewRequest, setViewRequest] = useState(null);
+
+  const [formData, setFormData] = useState({
+    employeeId: "",
+    employeeName: "",
+    leaveType: "",
+    startDate: "",
+    endDate: "",
+    reason: "",
+    status: "Pending",
+  });
+
+  useEffect(() => {
+
+    fetchEmployees();
+    fetchLeaves();
+
+  }, []);
+
+  const fetchEmployees = async () => {
+
+    try {
+
+        const response = await fetch(
+        "http://localhost:5001/api/employees",
+        {
+            headers: {
+            Authorization:
+                `Bearer ${localStorage.getItem("token")}`,
+            },
+        }
+        );
+
+      const data = await response.json();
+
+      setEmployees(
+        Array.isArray(data) ? data : []
+      );
+
+    } catch (error) {
+
+      console.log(error);
+    }
+  };
+
+  const fetchLeaves = async () => {
+
+    try {
+
+        const response = await fetch(
+        "http://localhost:5001/api/leaves",
+        {
+            headers: {
+            Authorization:
+                `Bearer ${localStorage.getItem("token")}`,
+            },
+        }
+        );
+
+        const data = await response.json();
+
+        setRequests(
+        Array.isArray(data)
+            ? data
+            : []
+        );
+
+    } catch (error) {
+
+        console.log(error);
+    }
+  };
+
+
+  const resetForm = () => {
+    setFormData({
+      employeeId: "",
+      employeeName: "",
+      leaveType: "",
+      startDate: "",
+      endDate: "",
+      reason: "",
+      status: "Pending",
+    });
+  };
+
+  const getEmployeeNameById = (id) => {
+    const employee = employees.find(
+      (emp) => String(emp.id || emp._id) === String(id)
+    );
+    return employee?.name || "";
+  };
+
+  const getDaysCount = (startDate, endDate) => {
+    if (!startDate || !endDate) return 0;
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    start.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
+
+    const diff = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+    return diff > 0 ? diff : 0;
+  };
+
+  const filteredRequests = useMemo(() => {
+    if (statusFilter === "All Status") return requests;
+    return requests.filter((request) => request.status === statusFilter);
+  }, [requests, statusFilter]);
+
+
+  const handleSubmit = async (e) => {
+
+    e.preventDefault();
+
+    if (
+      !formData.employeeId ||
+      !formData.leaveType ||
+      !formData.startDate ||
+      !formData.endDate
+    ) {
+
+      alert(
+        "Please fill all required fields."
+      );
+
+      return;
+    }
+
+    if (
+      new Date(formData.endDate) <
+      new Date(formData.startDate)
+    ) {
+
+      alert(
+        "End date cannot be before start date."
+      );
+
+      return;
+    }
+
+  const finalData = {
+
+    employee_id:
+      formData.employeeId,
+
+    employee_name:
+      getEmployeeNameById(
+        formData.employeeId
+      ),
+
+    leave_type:
+      formData.leaveType,
+
+    start_date:
+      formData.startDate,
+
+    end_date:
+      formData.endDate,
+
+    reason:
+      formData.reason,
+
+    status:
+      editingRequest
+        ? formData.status
+        : "Pending",
+  };
+
+    try {
+
+      if (editingRequest) {
+
+        await fetch(
+          `http://localhost:5001/api/leaves/${editingRequest.id}`,
+          {
+            method: "PUT",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+
+            body: JSON.stringify(
+              finalData
+            ),
+          }
+        );
+
+      } else {
+
+        await fetch(
+          "http://localhost:5001/api/leaves",
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+
+            body: JSON.stringify(
+              finalData
+            ),
+          }
+        );
+      }
+
+      await fetchLeaves();
+
+      setShowModal(false);
+
+      setEditingRequest(null);
+
+      resetForm();
+
+    } catch (error) {
+
+      console.log(error);
+
+      alert(
+        "Something went wrong"
+      );
+    }
+  };
+
+  const handleStatusChange = async (
+    id,
+    newStatus
+  ) => {
+
+    try {
+
+      await fetch(
+        `http://localhost:5001/api/leaves/${id}`,
+        {
+          method: "PUT",
+
+          headers: {
+            "Content-Type":
+              "application/json",
+             Authorization:
+                `Bearer ${localStorage.getItem("token")}`,
+          },
+
+          body: JSON.stringify({
+            status: newStatus,
+          }),
+        }
+      );
+
+      await fetchLeaves();
+
+      if (
+        viewRequest &&
+        viewRequest.id === id
+      ) {
+
+        setViewRequest(
+          (prev) => ({
+            ...prev,
+            status: newStatus,
+          })
+        );
+      }
+
+    } catch (error) {
+
+      console.log(error);
+    }
+  };
+
+  const formatRange = (startDate, endDate) => {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    const startText = start.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+
+    const endText =
+      start.getFullYear() === end.getFullYear()
+        ? end.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })
+        : end.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          });
+
+    return `${startText} — ${endText}`;
+  };
+
+  const getStatusClass = (status) => {
+    if (status === "Approved") return "leave-status-approved";
+    if (status === "Rejected") return "leave-status-rejected";
+    return "leave-status-pending";
+  };
+
+  return (
+    <div className="leave-page">
+      <Sidebar />
+
+      <main className="leave-main">
+        <div className="leave-header">
+          <div>
+            <h1>Leave Requests</h1>
+            <p>{requests.length} total requests</p>
+          </div>
+
+        </div>
+
+        <div className="leave-toolbar">
+          <div className="leave-select-wrap">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              {STATUS_OPTIONS.map((status) => (
+                <option key={status}>{status}</option>
+              ))}
+            </select>
+            <HiOutlineChevronDown size={18} className="leave-select-icon" />
+          </div>
+        </div>
+
+        <div className="leave-list">
+          {filteredRequests.map((request) => {
+            const days = getDaysCount(request.start_date,request.end_date);
+
+            return (
+              <div className="leave-card" key={request.id}>
+                <div className="leave-card-left">
+                  <div className="leave-card-top">
+                    <h3>{request.employee_name}</h3>
+
+                    <span className="leave-type-badge">{request.leave_type}</span>
+
+                    <span className={`leave-status-badge ${getStatusClass(request.status)}`}>
+                      {request.status === "Approved" && <HiOutlineCheck size={14} />}
+                      {request.status === "Rejected" && <HiClose size={14} />}
+                      {request.status === "Pending" && <span className="leave-status-dot">◔</span>}
+                      {request.status}
+                    </span>
+                  </div>
+
+                  <p className="leave-date-line">
+                    {formatRange(request.start_date,request.end_date)}{" "}
+                    <span>({days} day{days !== 1 ? "s" : ""})</span>
+                  </p>
+
+                  {request.reason && <p className="leave-reason">{request.reason}</p>}
+                </div>
+
+                <div className="leave-card-actions">
+                  {request.status === "Pending" && (
+                    <>
+                      <button
+                        className="leave-approve-btn"
+                        onClick={() => handleStatusChange(request.id, "Approved")}
+                      >
+                        <HiOutlineCheck size={18} />
+                        <span>Approve</span>
+                      </button>
+
+                      <button
+                        className="leave-reject-btn"
+                        onClick={() => handleStatusChange(request.id, "Rejected")}
+                      >
+                        <HiClose size={18} />
+                        <span>Reject</span>
+                      </button>
+                    </>
+                  )}
+
+                  <button
+                    className="leave-icon-btn"
+                    onClick={() => setViewRequest(request)}
+                    title="View"
+                  >
+                    <HiOutlineEye size={20} />
+                  </button>
+
+                </div>
+              </div>
+            );
+          })}
+
+          {filteredRequests.length === 0 && (
+            <div className="leave-empty">
+              <h3>No leave requests found</h3>
+            </div>
+          )}
+        </div>
+
+        {viewRequest && (
+          <div className="leave-modal-overlay">
+            <div className="leave-view-modal">
+              <div className="leave-modal-header">
+                <h2>Leave Request Details</h2>
+                <button type="button" onClick={() => setViewRequest(null)}>
+                  <HiOutlineXMark size={24} />
+                </button>
+              </div>
+
+              <div className="leave-view-grid">
+                <div className="leave-view-box">
+                  <h4>Employee</h4>
+                  <p>{viewRequest.employee_name}</p>
+                </div>
+
+                <div className="leave-view-box">
+                  <h4>Leave Type</h4>
+                  <p>{viewRequest.leave_type}</p>
+                </div>
+
+                <div className="leave-view-box">
+                  <h4>Status</h4>
+                  <p>{viewRequest.status}</p>
+                </div>
+
+                <div className="leave-view-box">
+                  <h4>Duration</h4>
+                  <p>
+                    {formatRange(
+                      viewRequest.start_date,
+                      viewRequest.end_date
+                    )}(
+                    {getDaysCount(viewRequest.start_date,viewRequest.end_date)} day
+                    {getDaysCount(viewRequest.start_date,viewRequest.end_date) !== 1 ? "s" : ""})
+                  </p>
+                </div>
+
+                <div className="leave-view-box full">
+                  <h4>Reason</h4>
+                  <p>{viewRequest.reason || "N/A"}</p>
+                </div>
+              </div>
+
+              <div className="leave-view-actions">
+                {viewRequest.status === "Pending" && (
+                  <>
+                    <button
+                      className="leave-approve-btn"
+                      onClick={() => handleStatusChange(viewRequest.id, "Approved")}
+                    >
+                      <HiOutlineCheck size={18} />
+                      <span>Approve</span>
+                    </button>
+
+                    <button
+                      className="leave-reject-btn"
+                      onClick={() => handleStatusChange(viewRequest.id, "Rejected")}
+                    >
+                      <HiClose size={18} />
+                      <span>Reject</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default LeaveRequests;

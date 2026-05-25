@@ -51,11 +51,11 @@
 }
 
 .reports-stat-card {
-  padding: 18px 18px;
+  padding: 18px;
 }
 
 .reports-finance-card {
-  padding: 18px 18px;
+  padding: 18px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -68,7 +68,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 
 .reports-stat-icon.blue {
@@ -104,10 +103,6 @@
   color: #0f172a;
 }
 
-.reports-finance-card h3 {
-  margin: 4px 0;
-}
-
 .reports-finance-card h3.green {
   color: #059669;
 }
@@ -133,7 +128,7 @@
 }
 
 .reports-chart-card {
-  padding: 18px 18px 20px;
+  padding: 18px;
 }
 
 .reports-chart-card.full {
@@ -155,6 +150,13 @@
   font-size: 12px;
   color: #94a3b8;
   font-weight: 600;
+}
+
+.reports-grid-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 18px;
 }
 
 .reports-bar-chart {
@@ -252,12 +254,6 @@
   background: #f59e0b;
 }
 
-.reports-grid-two {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-}
-
 .reports-donut-wrap {
   min-height: 230px;
   display: flex;
@@ -272,7 +268,6 @@
   height: 188px;
   border-radius: 50%;
   position: relative;
-  flex-shrink: 0;
 }
 
 .reports-donut-inner {
@@ -283,12 +278,6 @@
   position: absolute;
   inset: 0;
   margin: auto;
-}
-
-.reports-donut-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 .reports-donut-item {
@@ -308,14 +297,6 @@
 
 .reports-donut-item .dot.amber {
   background: #f59e0b;
-}
-
-.reports-donut-item .dot.blue {
-  background: #2563eb;
-}
-
-.reports-donut-item .dot.green {
-  background: #10b981;
 }
 
 .reports-overdue-list {

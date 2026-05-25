@@ -7,32 +7,81 @@ import {
   HiOutlineTrash,
 } from "react-icons/hi2";
 
+import { useEffect, useState } from "react";
+
+import {
+  getEmployee,
+  deleteEmployee,
+} from "../../api/employeeApi";
+
+
 function EmployeeDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [employee, setEmployee] = useState(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
 
-  const employees = JSON.parse(localStorage.getItem("employees")) || [];
+    const fetchEmployee = async () => {
 
-  const employee = employees.find(
-    (emp) => String(emp.id || emp._id) === String(id)
-  );
+    try {
 
-  const handleDelete = () => {
-    const confirmed = window.confirm("Are you sure you want to delete this employee?");
-    if (!confirmed) return;
+      const data = await getEmployee(id);
 
-    const updatedEmployees = employees.filter(
-      (emp) => String(emp.id || emp._id) !== String(id)
+      setEmployee(data);
+
+    } catch (error) {
+
+      console.log(error);
+
+      setEmployee(null);
+
+    } finally {
+
+      setLoading(false);
+    }
+    };
+
+    fetchEmployee();
+
+  }, [id]);
+
+  const handleDelete = async () => {
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this employee?"
     );
 
-    localStorage.setItem("employees", JSON.stringify(updatedEmployees));
-    navigate("/employees");
+    if (!confirmed) return;
+
+    try {
+
+      await deleteEmployee(id);
+
+      navigate("/employees");
+
+    } catch (error) {
+
+      console.log(error);
+
+      alert("Failed to delete employee");
+    }
   };
 
   const handleEdit = () => {
-    navigate(`/employees/edit/${id}`);
+    navigate(`/employees/edit/${employee.id}`);
   };
+  if (loading) {
+    return (
+      <div className="employee-details-page">
+        <Sidebar />
 
+        <main className="employee-details-main">
+          <h2>Loading...</h2>
+        </main>
+      </div>
+    );
+  }
   if (!employee) {
     return (
       <div className="employee-details-page">
@@ -64,7 +113,12 @@ function EmployeeDetails() {
         {/* PROFILE */}
         <section className="employee-profile-card">
           <div className="employee-profile-left">
-            <div className="employee-avatar-large">{employee.initials}</div>
+                <div className="employee-avatar-large">
+
+                  {employee.first_name?.charAt(0)}
+                  {employee.last_name?.charAt(0)}
+
+                </div>
 
             <div>
               <div className="employee-profile-title-row">
@@ -120,12 +174,12 @@ function EmployeeDetails() {
 
             <div>
               <h4>Emergency Contact</h4>
-              <p>{employee.emergencyContact || "N/A"}</p>
+              <p>{employee.emergency_contact || "N/A"}</p>
             </div>
 
             <div>
               <h4>National Identification Number</h4>
-              <p>{employee.nationalId || "N/A"}</p>
+              <p>{employee.national_id || "N/A"}</p>
             </div>
           </div>
         </section>
@@ -147,7 +201,7 @@ function EmployeeDetails() {
 
             <div>
               <h4>Employment Type</h4>
-              <p>{employee.employmentType || "N/A"}</p>
+              <p>{employee.employment_type || "N/A"}</p>
             </div>
 
             <div>
@@ -157,16 +211,16 @@ function EmployeeDetails() {
 
             <div>
               <h4>Hire Date</h4>
-              <p>{employee.hireDate || "N/A"}</p>
+              <p>{employee.hire_date || "N/A"}</p>
             </div>
 
             <div>
               <h4>Salary</h4>
-              <p>
-                {employee.annualSalary
-                  ? `${employee.annualSalary} ${employee.currency || ""}`
-                  : "N/A"}
-              </p>
+                <p>
+                  {employee.annual_salary
+                    ? `${employee.annual_salary} ${employee.currency || ""}`
+                    : "N/A"}
+                </p>
             </div>
           </div>
         </section>
@@ -178,7 +232,7 @@ function EmployeeDetails() {
           <div className="employee-details-grid">
             <div>
               <h4>Bank Name</h4>
-              <p>{employee.bankName || "N/A"}</p>
+              <p>{employee.bank_name || "N/A"}</p>
             </div>
 
             <div>
@@ -188,12 +242,12 @@ function EmployeeDetails() {
 
             <div>
               <h4>Account Number</h4>
-              <p>{employee.accountNumber || "N/A"}</p>
+              <p>{employee.account_number || "N/A"}</p>
             </div>
 
             <div>
               <h4>SWIFT / BIC Code</h4>
-              <p>{employee.swiftCode || "N/A"}</p>
+              <p>{employee.swift_code || "N/A"}</p>
             </div>
           </div>
         </section>

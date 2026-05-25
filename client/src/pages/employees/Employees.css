@@ -246,4 +246,9 @@
   .employee-status {
     align-self: flex-start;
   }
+  .employees-toolbar,
+  .employees-select-wrap,
+  .employees-select {
+    z-index: 1 !important;
+  }
 }

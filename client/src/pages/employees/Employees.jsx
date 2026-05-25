@@ -2,6 +2,7 @@ import "./Employees.css";
 import Sidebar from "../../components/Sidebar";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
+import { getEmployees } from "../../api/employeeApi";
 import {
   HiOutlineMagnifyingGlass,
   HiOutlineChevronDown,
@@ -23,17 +24,25 @@ function Employees() {
   const statusFromUrl = searchParams.get("status") || "All Status";
 
   useEffect(() => {
-    const savedEmployees = localStorage.getItem("employees");
 
-    if (savedEmployees) {
+    const fetchEmployees = async () => {
+
       try {
-        setEmployees(JSON.parse(savedEmployees));
-      } catch {
+
+        const data = await getEmployees();
+
+        setEmployees(data);
+
+      } catch (error) {
+
+        console.log(error);
+
         setEmployees([]);
       }
-    } else {
-      setEmployees([]);
-    }
+    };
+
+    fetchEmployees();
+
   }, []);
 
   const departments = useMemo(() => {
@@ -170,9 +179,9 @@ function Employees() {
             {filteredEmployees.map((employee) => (
               <div
                 className="employee-card"
-                key={employee.id || employee._id}
+                key={employee.id}
                 onClick={() =>
-                  navigate(`/employees/${employee.id || employee._id}`)
+                  navigate(`/employees/${employee.id}`)
                 }
               >
                 <div className="employee-card-top">
