@@ -2,6 +2,7 @@ import "./DailyTaskList.css";
 import Sidebar from "../../components/Sidebar";
 import { useAuth } from "../../context/AuthContext";
 import { useEffect, useMemo, useState } from "react";
+import { createNotification } from "../../api/notificationApi";
 import {
   getEmployees,
 } from "../../api/employeeApi";
@@ -47,14 +48,7 @@ const TASK_CATEGORY_OPTIONS = [
 
 
 
-const getStoredArray = (key) => {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(key));
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-};
+
 
 const formatDisplayDate = (dateString) => {
   if (!dateString) return "N/A";
@@ -442,46 +436,55 @@ function AdminDailyTaskList({
   );
 
   const taskPayload = {
-
     employee_id: employeeId,
     added_by_user_id: currentUser?.id || null,
     title: formData.title.trim(),
-
     description: formData.description.trim(),
-
     category: formData.category,
-
     status: formData.status,
-
     task_date: formData.date,
-
     start_time: formData.startTime,
-
     end_time: formData.endTime,
-
     duration_minutes: getMinutesBetween(
-        formData.start_time,
-        formData.end_time
+      formData.startTime,
+      formData.endTime
     ),
-
   };
+  const recipientRole =
+  currentUser?.role === "admin"
+    ? "employee"
+    : "admin";
 
     try {
 
-    if (editingTask) {
-
+      if (editingTask) {
         await updateDailyTask(
-        editingTask.id,
-        taskPayload
+          editingTask.id,
+          taskPayload
         );
 
-    } else {
-
+      await createNotification({
+        title: "Daily Task Updated",
+        message: `${currentUser?.name || "User"} updated task: ${formData.title}`,
+        type: "daily_task",
+        recipient_role: recipientRole,
+        actor_user_id: currentUser?.id || null,
+        target_employee_id: employeeId,
+      });
+      } else {
         await createDailyTask(taskPayload);
 
-    }
+      await createNotification({
+        title: "New Daily Task Added",
+        message: `${currentUser?.name || "User"} added task: ${formData.title}`,
+        type: "daily_task",
+        recipient_role: recipientRole,
+        actor_user_id: currentUser?.id || null,
+        target_employee_id: employeeId,
+      });
+      }
 
-    await loadData();
+      await loadData();
 
     closeModal();
 
@@ -492,32 +495,6 @@ function AdminDailyTaskList({
     alert("Failed to save task.");
 
     }
-  // SAVE NOTIFICATION
-  if (!editingTask) {
-    const existingNotifications =
-      JSON.parse(
-        localStorage.getItem("notifications")
-      ) || [];
-
-    const newNotification = {
-      id: Date.now(),
-      title: `New Daily Task: ${formData.title}`,
-      message: `${selectedEmployee.name} added a daily task`,
-      type: "Daily Task",
-      read: false,
-      createdAt: new Date().toISOString(),
-    };
-
-    localStorage.setItem(
-      "notifications",
-      JSON.stringify([
-        newNotification,
-        ...existingNotifications,
-      ])
-    );
-  }
-
-  closeModal();
 
   };
 
@@ -535,7 +512,16 @@ function AdminDailyTaskList({
     try {
 
         await deleteDailyTask(taskId);
-
+        await createNotification({
+          title: "Daily Task Deleted",
+          message: `${currentUser?.name || "User"} deleted a daily task`,
+          type: "daily_task",
+          recipient_role:
+            currentUser?.role === "admin"
+              ? "employee"
+              : "admin",
+          actor_user_id: currentUser?.id || null,
+        });
         await loadData();
 
     } catch (error) {

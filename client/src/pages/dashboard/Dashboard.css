@@ -23,6 +23,7 @@
   border-radius: 24px;
   padding: 24px 28px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
 }
 
 .dashboard-stat-top {
@@ -188,7 +189,118 @@
   color: #94a3b8;
   font-size: 12px; /* reduced from 14px */
 }
+.dashboard-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 36px;
+}
 
+.dashboard-notification-btn,
+.dashboard-profile-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dashboard-notification-btn {
+  position: relative;
+  color: #0f172a;
+}
+
+.dashboard-notification-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #ef4444;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dashboard-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #0f172a;
+}
+
+.dashboard-profile-btn div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.dashboard-profile-btn strong {
+  font-size: 14px;
+}
+
+.dashboard-profile-btn span {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.dashboard-profile-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.dashboard-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+
+.dashboard-header-row .dashboard-navbar {
+  margin-bottom: 0;
+}
+
+.dashboard-topbar {
+  margin-bottom: 0;
+}
+.dashboard-extra-graphs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.dashboard-clickable-panel {
+  cursor: pointer;
+}
+
+.dashboard-panel-subtitle {
+  margin: -16px 0 24px;
+  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dashboard-graph-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+@media (max-width: 1400px) {
+  .dashboard-extra-graphs {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 1400px) {
   .dashboard-stats {
     grid-template-columns: repeat(2, 1fr);

@@ -11,7 +11,7 @@ import {
 
 import { useAuth }
 from "../../context/AuthContext";
-
+import { createNotification } from "../../api/notificationApi";
 import {
   HiOutlinePlus,
   HiOutlineXMark,
@@ -346,6 +346,18 @@ function EmployeeLeaveRequests() {
         );
         }
 
+        await createNotification({
+          title: editingRequest
+            ? "Leave Request Updated"
+            : "New Leave Request",
+          message: `${currentUser?.name || "Employee"} ${
+            editingRequest ? "updated" : "submitted"
+          } a ${formData.leaveType} leave request`,
+          type: "leave_request",
+          recipient_role: "admin",
+          actor_user_id: currentUser?.id || null,
+        });
+
         fetchLeaves();
 
         setShowModal(false);
@@ -367,7 +379,10 @@ function EmployeeLeaveRequests() {
 
       if (!confirmed)
         return;
-
+      const deletedRequest = requests.find(
+        (request) =>
+          String(request.id) === String(id)
+      );
       try {
 
             await fetch(
@@ -382,8 +397,16 @@ function EmployeeLeaveRequests() {
                 },
             }
             );
-
-        fetchLeaves();
+            await createNotification({
+              title: "Leave Request Deleted",
+              message: `${currentUser?.name || "Employee"} deleted a ${
+                deletedRequest?.leave_type || ""
+              } leave request`,
+              type: "leave_request",
+              recipient_role: "admin",
+              actor_user_id: currentUser?.id || null,
+            });
+            fetchLeaves();
 
       } catch (error) {
 

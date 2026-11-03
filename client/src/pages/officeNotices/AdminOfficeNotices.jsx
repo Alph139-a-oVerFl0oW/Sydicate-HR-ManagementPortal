@@ -23,6 +23,7 @@ import {
   deleteOfficeNotice,
 
 } from "../../api/officeNoticeApi";
+import { createNotification } from "../../api/notificationApi";
 
 const CATEGORY_OPTIONS = [
   "Urgent",
@@ -210,19 +211,32 @@ function AdminOfficeNotices() {
 
     try {
 
-      if (editingNotice) {
+        if (editingNotice) {
+          await updateOfficeNotice(
+            editingNotice.id,
+            finalData
+          );
 
-        await updateOfficeNotice(
-          editingNotice.id,
-          finalData
-        );
+          await createNotification({
+            title: "Office Notice Updated",
+            message: `${currentUser?.name || "Admin"} updated notice: ${formData.title}`,
+            type: "office_notice",
+            recipient_role: "employee",
+            actor_user_id: currentUser?.id || null,
+          });
+        } else {
+          await createOfficeNotice(
+            finalData
+          );
 
-      } else {
-
-        await createOfficeNotice(
-          finalData
-        );
-      }
+          await createNotification({
+            title: "New Office Notice Posted",
+            message: `${currentUser?.name || "Admin"} posted notice: ${formData.title}`,
+            type: "office_notice",
+            recipient_role: "employee",
+            actor_user_id: currentUser?.id || null,
+          });
+        }
 
       await fetchNotices();
 
@@ -257,9 +271,23 @@ function AdminOfficeNotices() {
 
     try {
 
-      await deleteOfficeNotice(
-        id
-      );
+        const deletedNotice = notices.find(
+          (notice) => String(notice.id) === String(id)
+        );
+
+        await deleteOfficeNotice(
+          id
+        );
+
+        await createNotification({
+          title: "Office Notice Deleted",
+          message: `${currentUser?.name || "Admin"} deleted notice: ${
+            deletedNotice?.title || "Unknown notice"
+          }`,
+          type: "office_notice",
+          recipient_role: "employee",
+          actor_user_id: currentUser?.id || null,
+        });
 
       await fetchNotices();
 

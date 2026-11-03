@@ -17,7 +17,7 @@ import {
   createAttendance,
   updateAttendance,
 } from "../../api/attendanceApi";
-
+import { createNotification } from "../../api/notificationApi";
 function SelfAttendance() {
   const { currentUser } = useAuth();
   const [now, setNow] = useState(new Date());
@@ -359,7 +359,13 @@ const today = getAppDate();
           check_in_photo: photo,
       };
       await createAttendance(payload);
-
+      await createNotification({
+        title: "Employee Checked In",
+        message: `${CURRENT_USER_NAME || "Employee"} checked in as ${payload.status}`,
+        type: "attendance",
+        recipient_role: "admin",
+        actor_user_id: currentUser?.id || null,
+      });
       fetchAttendance();
     } catch (error) {
       console.log(error);
@@ -390,7 +396,15 @@ const today = getAppDate();
           check_out_photo: photo,
         });
 
-      fetchAttendance();
+        await createNotification({
+          title: "Employee Checked Out",
+          message: `${CURRENT_USER_NAME || "Employee"} checked out`,
+          type: "attendance",
+          recipient_role: "admin",
+          actor_user_id: currentUser?.id || null,
+        });
+
+        fetchAttendance();
     } catch (error) {
       console.log(error);
       alert("Failed to check out");

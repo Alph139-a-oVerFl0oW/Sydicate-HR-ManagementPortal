@@ -181,16 +181,16 @@ function Departments() {
                   )
                 }
               >
-
                 <div className="department-card-header">
-
                   <span className="department-emoji">
                     {department.emoji}
                   </span>
 
-                  <h3 className="department-name">
-                    {department.name}
-                  </h3>
+                  <div>
+                    <h3 className="department-name">
+                      {department.name}
+                    </h3>
+                  </div>
                 </div>
 
                 <div className="department-stats">
@@ -228,6 +228,10 @@ function Departments() {
                     </p>
                   </div>
                 </div>
+                <div className="department-view-row">
+                <span>View employees</span>
+                <span>›</span>
+              </div>
               </button>
             </div>
           ))}

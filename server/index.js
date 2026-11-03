@@ -16,6 +16,7 @@ import officeNoticeRoutes from "./routes/officeNoticeRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
 import dailyTaskRoutes from "./routes/dailyTaskRoutes.js";
 import officeSetupRoutes from "./routes/officeSetupRoutes.js";
+import visitTrackingRoutes from "./routes/visitTrackingRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -78,6 +79,7 @@ app.use("/api/leaves", leaveRoutes);
 app.use("/api/office-notices",officeNoticeRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/office-setup", officeSetupRoutes);
+app.use("/api/visit-tracking", visitTrackingRoutes);
 /* SERVER */
 
 const PORT =

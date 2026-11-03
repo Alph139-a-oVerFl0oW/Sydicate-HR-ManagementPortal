@@ -30,6 +30,9 @@ function Attendance() {
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [officeSetup, setOfficeSetup] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [previewImage, setPreviewImage] = useState("");
+  const [showPreview, setShowPreview] = useState(false);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -121,20 +124,26 @@ function Attendance() {
   };
 
   const filteredRecords = useMemo(() => {
-        return records
+    return records
       .map(normalizeAttendance)
       .filter((record) => {
-      const employeeName = getEmployeeName(
-        record.employeeId,
-        record
-      ).toLowerCase();
+        const employeeName = getEmployeeName(
+          record.employeeId,
+          record
+        ).toLowerCase();
 
-      const matchesSearch = employeeName.includes(search.toLowerCase());
-      const matchesDate = !dateFilter || record.date === dateFilter;
+        const matchesSearch = employeeName.includes(search.toLowerCase());
 
-      return matchesSearch && matchesDate;
-    });
-  }, [records, search, dateFilter, employees]);
+        const matchesDate =
+          !dateFilter || record.date === dateFilter;
+
+        const matchesStatus =
+          statusFilter === "All" ||
+          record.status === statusFilter;
+
+        return matchesSearch && matchesDate && matchesStatus;
+      });
+  }, [records, search, dateFilter, statusFilter, employees]);
 
   const summary = useMemo(() => {
     return {
@@ -339,7 +348,23 @@ function Attendance() {
   return (
     <div className="attendance-page">
       <Sidebar />
+      {showPreview && (
+        <div
+          className="attendance-image-preview-overlay"
+          onClick={() => setShowPreview(false)}
+        >
+          <div
+            className="attendance-image-preview-box"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img src={previewImage} alt="Preview" />
 
+            <button onClick={() => setShowPreview(false)}>
+              ×
+            </button>
+          </div>
+        </div>
+      )}
       <main className="attendance-main">
         <div className="attendance-header">
           <div>
@@ -382,27 +407,82 @@ function Attendance() {
         </div>
 
         <div className="attendance-summary">
-          <div className="attendance-summary-card present">
+          <div
+            className={`attendance-summary-card present ${
+              statusFilter === "Present" ? "active" : ""
+            }`}
+            onClick={() =>
+                setStatusFilter(
+                  statusFilter === "Present"
+                    ? "All"
+                    : "Present"
+                )
+              }
+            >
             <h3>{summary.Present}</h3>
             <p>Present</p>
           </div>
 
-          <div className="attendance-summary-card late">
+          <div
+            className={`attendance-summary-card late ${
+              statusFilter === "Late" ? "active" : ""
+            }`}
+            onClick={() =>
+              setStatusFilter(
+                statusFilter === "Late"
+                  ? "All"
+                  : "Late"
+              )
+            }
+          >
             <h3>{summary.Late}</h3>
             <p>Late</p>
           </div>
 
-          <div className="attendance-summary-card absent">
+          <div
+            className={`attendance-summary-card absent ${
+              statusFilter === "Absent" ? "active" : ""
+            }`}
+            onClick={() =>
+              setStatusFilter(
+                statusFilter === "Absent"
+                  ? "All"
+                  : "Absent"
+              )
+            }
+          >
             <h3>{summary.Absent}</h3>
             <p>Absent</p>
           </div>
 
-          <div className="attendance-summary-card halfday">
+          <div
+            className={`attendance-summary-card halfday ${
+              statusFilter === "Half Day" ? "active" : ""
+            }`}
+            onClick={() =>
+              setStatusFilter(
+                statusFilter === "Half Day"
+                  ? "All"
+                  : "Half Day"
+              )
+            }
+          >
             <h3>{summary["Half Day"]}</h3>
             <p>Half Day</p>
           </div>
 
-          <div className="attendance-summary-card remote">
+          <div
+            className={`attendance-summary-card remote ${
+              statusFilter === "Remote" ? "active" : ""
+            }`}
+            onClick={() =>
+              setStatusFilter(
+                statusFilter === "Remote"
+                  ? "All"
+                  : "Remote"
+              )
+            }
+          >
             <h3>{summary.Remote}</h3>
             <p>Remote</p>
           </div>
@@ -430,9 +510,17 @@ function Attendance() {
                   <tr key={record.id}>
                     <td>{index + 1}</td>
                     <td>{getEmployeeName(record.employeeId, record)}</td>
-                    <td>{record.date}</td>
-                    <td>{record.checkIn || "N/A"}</td>
-                    <td>{record.checkOut || "N/A"}</td>
+                    <td className="attendance-date-text">
+                      {record.date}
+                    </td>
+
+                    <td className="attendance-time-text">
+                      {record.checkIn || "N/A"}
+                    </td>
+
+                    <td className="attendance-time-text">
+                      {record.checkOut || "N/A"}
+                    </td>
 
                     <td>
                       {record.checkInAddress || record.checkOutAddress ? (
@@ -458,11 +546,25 @@ function Attendance() {
                       {record.source === "self" ? (
                         <div className="attendance-photo-cell">
                           {record.checkInPhoto && (
-                            <img src={record.checkInPhoto} alt="Check In" />
+                            <img
+                              src={record.checkInPhoto}
+                              alt="Check In"
+                              onClick={() => {
+                                setPreviewImage(record.checkInPhoto);
+                                setShowPreview(true);
+                              }}
+                            />
                           )}
 
                           {record.checkOutPhoto && (
-                            <img src={record.checkOutPhoto} alt="Check Out" />
+                            <img
+                              src={record.checkOutPhoto}
+                              alt="Check Out"
+                              onClick={() => {
+                                setPreviewImage(record.checkOutPhoto);
+                                setShowPreview(true);
+                              }}
+                            />
                           )}
                         </div>
                       ) : (

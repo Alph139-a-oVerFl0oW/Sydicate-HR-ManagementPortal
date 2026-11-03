@@ -25,6 +25,10 @@ import Notifications from "./pages/notifications/Notifications";
 import UserManagement from "./pages/userManagement/UserManagement";
 import OfficeSetup from "./pages/officeSetup/OfficeSetup";
 import Login from "./pages/auth/Login";
+import EmployeeAttendanceHistory from "./pages/attendance/EmployeeAttendanceHistory";
+import AdminVisitTracking from "./pages/visitTracking/AdminVisitTracking";
+import EmployeeVisitTracking from "./pages/visitTracking/EmployeeVisitTracking";
+import "leaflet/dist/leaflet.css";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -117,7 +121,10 @@ function App() {
             </AdminRoute>
           }
         />
-
+        <Route
+          path="/attendance-history"
+          element={<EmployeeAttendanceHistory />}
+        />
         <Route
           path="/self-attendance"
           element={
@@ -163,8 +170,19 @@ function App() {
             </AdminRoute>
           }
         />
+        <Route
+          path="/visit-tracking"
+          element={
+            <AdminRoute>
+              <AdminVisitTracking />
+            </AdminRoute>
+          }
+        />
 
-
+        <Route
+          path="/employee-visit-tracking"
+          element={<EmployeeVisitTracking />}
+        />
         <Route
           path="/leave-requests"
           element={

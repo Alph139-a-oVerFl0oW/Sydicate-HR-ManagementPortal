@@ -10,6 +10,7 @@ import {
   deleteProject,
 } from "../../api/projectApi";
 import { getEmployees } from "../../api/employeeApi";
+import { createNotification } from "../../api/notificationApi";
 import {
   HiOutlinePlus,
   HiOutlinePencil,
@@ -55,6 +56,10 @@ function TaskManagement() {
   const { currentUser } = useAuth();
 
   const isAdmin = currentUser?.role === "admin";
+  const recipientRole =
+  currentUser?.role === "admin"
+    ? "employee"
+    : "admin";
 
   const currentEmployeeId = currentUser?.employee_id;
   const importInputRef = useRef(null);
@@ -929,17 +934,30 @@ function TaskManagement() {
 
     try {
 
-      if (editingProject) {
+        if (editingProject) {
+          await updateProject(
+            editingProject.id,
+            payload
+          );
 
-        await updateProject(
-          editingProject.id,
-          payload
-        );
+          await createNotification({
+            title: "Project Updated",
+            message: `${currentUser?.name || "User"} updated project: ${form.description}`,
+            type: "project",
+            recipient_role: recipientRole,
+            actor_user_id: currentUser?.id || null,
+          });
+        } else {
+          await createProject(payload);
 
-      } else {
-
-        await createProject(payload);
-      }
+          await createNotification({
+            title: "New Project Added",
+            message: `${currentUser?.name || "User"} added project: ${form.description}`,
+            type: "project",
+            recipient_role: recipientRole,
+            actor_user_id: currentUser?.id || null,
+          });
+        }
 
       fetchProjects();
 
@@ -990,7 +1008,21 @@ function TaskManagement() {
     try {
 
       await deleteProject(id);
+      const deletedProject = projects.find(
+        (project) => String(project.id) === String(id)
+      );
 
+      await deleteProject(id);
+
+      await createNotification({
+        title: "Project Deleted",
+        message: `${currentUser?.name || "User"} deleted project: ${
+          deletedProject?.description || "Unknown project"
+        }`,
+        type: "project",
+        recipient_role: recipientRole,
+        actor_user_id: currentUser?.id || null,
+      });
       fetchProjects();
 
     } catch (error) {
@@ -1016,13 +1048,21 @@ function TaskManagement() {
     }
 
     try {
-      await updateProject(projectId, {
-        status: newStatus,
-        updated_by_user_id: currentUser?.id || null,
-        updated_at: new Date().toISOString(),
-      });
+        await updateProject(projectId, {
+          status: newStatus,
+          updated_by_user_id: currentUser?.id || null,
+          updated_at: new Date().toISOString(),
+        });
 
-      fetchProjects();
+        await createNotification({
+          title: "Project Status Updated",
+          message: `${currentUser?.name || "User"} changed project status to ${newStatus}: ${project.description}`,
+          type: "project",
+          recipient_role: recipientRole,
+          actor_user_id: currentUser?.id || null,
+        });
+
+        fetchProjects();
     } catch (error) {
       console.log(error);
       alert("Failed to update status");

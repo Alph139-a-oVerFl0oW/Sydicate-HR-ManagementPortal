@@ -19,6 +19,7 @@ import {
   HiOutlineClipboardDocumentList,
   HiOutlineClipboardDocument,
   HiOutlineCalendarDays,
+  HiOutlineMapPin,
 } from "react-icons/hi2";
 
 function EmployeeSidebar() {
@@ -103,7 +104,34 @@ function EmployeeSidebar() {
             </p>
 
             <div className="sidebar-menu">
+            <Link
+              to="/attendance-history"
+              className={`sidebar-link ${
+                isActive("/attendance-history")
+                  ? "sidebar-link-active"
+                  : ""
+              }`}
+            >
+              <HiOutlineClipboardDocumentList size={20} />
 
+              <span>
+                Attendance History
+              </span>
+            </Link>
+            <Link
+              to="/employee-visit-tracking"
+              className={`sidebar-link ${
+                isActive("/employee-visit-tracking")
+                  ? "sidebar-link-active"
+                  : ""
+              }`}
+            >
+              <HiOutlineMapPin size={20} />
+
+              <span>
+                Visit Tracking
+              </span>
+            </Link>
               <Link
                 to="/self-attendance"
                 className={`sidebar-link ${

@@ -26,6 +26,8 @@ import {
   HiOutlineClipboardDocument,
   HiOutlinePresentationChartLine,
   HiOutlineCog6Tooth,
+  HiOutlineMapPin,
+  HiOutlineLockClosed,
 } from "react-icons/hi2";
 
 function AdminSidebar() {
@@ -46,7 +48,11 @@ function AdminSidebar() {
 
     window.location.href = "/login";
   };
-
+  const handleProFeatureClick = () => {
+    alert(
+      "This feature will be available in the Pro version. Please upgrade to Pro to access it."
+    );
+  };
   return (
     <aside className="sidebar">
       <div>
@@ -187,6 +193,18 @@ function AdminSidebar() {
                 <HiOutlineUsers size={20} />
                 <span>Self Attendance</span>
               </Link>
+              <Link
+                to="/visit-tracking"
+                className={`sidebar-link ${
+                  isActive("/visit-tracking")
+                    ? "sidebar-link-active"
+                    : ""
+                }`}
+              >
+                <HiOutlineMapPin size={20} />
+
+                <span>Visit Tracking</span>
+              </Link>
             </div>
           </div>
 
@@ -257,27 +275,29 @@ function AdminSidebar() {
 
             <div className="sidebar-menu">
 
-              <button
-                className="sidebar-link"
+            <button
+                className="sidebar-link pro-feature-disabled"
                 type="button"
+                onClick={handleProFeatureClick}
               >
-                <HiOutlinePresentationChartLine
-                  size={20}
-                />
-
+                <HiOutlinePresentationChartLine size={20} />
                 <span>Salary Overview</span>
-              </button>
 
-              <button
-                className="sidebar-link"
-                type="button"
-              >
-                <HiOutlineCurrencyDollar
-                  size={20}
-                />
+                <span className="pro-badge">PRO</span>
+                <HiOutlineLockClosed className="pro-lock-icon" size={18} />
+            </button>
 
-                <span>Payroll</span>
-              </button>
+            <button
+              className="sidebar-link pro-feature-disabled"
+              type="button"
+              onClick={handleProFeatureClick}
+            >
+              <HiOutlineCurrencyDollar size={20} />
+              <span>Payroll</span>
+
+              <span className="pro-badge">PRO</span>
+              <HiOutlineLockClosed className="pro-lock-icon" size={18} />
+            </button>
 
               <Link
                 to="/sales-calculator"
@@ -366,17 +386,17 @@ function AdminSidebar() {
 
                 <span>Office Notices</span>
               </Link>
-              <Link
-                 to="/reports"
-                 className={`sidebar-link ${
-                   isActive("/reports")
-                     ? "sidebar-link-active"
-                     : ""
-                 }`}
-                >
+              <button
+                className="sidebar-link pro-feature-disabled"
+                type="button"
+                onClick={handleProFeatureClick}
+              >
                 <HiOutlineChartBar size={20} />
                 <span>Reports</span>
-              </Link>
+
+                <span className="pro-badge">PRO</span>
+                <HiOutlineLockClosed className="pro-lock-icon" size={18} />
+              </button>
               <Link
                   to="/office-setup"
                   className={`sidebar-link ${

@@ -1,5 +1,5 @@
 .sidebar {
-  width: 286px;
+  width: 280px;
   height: 100vh;
   background: #070315;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
@@ -159,4 +159,24 @@
   .sidebar {
     display: none;
   }
+}
+/* Pro feature styling */
+.pro-feature-disabled {
+  cursor: pointer;
+}
+
+.pro-badge {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(243, 178, 33, 0.15);
+  color: #f3b221;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.pro-lock-icon {
+  color: #9aa7bd;
+  flex-shrink: 0;
 }

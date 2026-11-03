@@ -1,6 +1,8 @@
 import "./Notifications.css";
 import Sidebar from "../../components/Sidebar";
+import { useAuth } from "../../context/AuthContext";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
 
   getNotifications,
@@ -17,6 +19,8 @@ import {
 } from "react-icons/hi2";
 
 function Notifications() {
+  const { currentUser } = useAuth();
+  const navigate = useNavigate();
   const [notifications, setNotifications] =
     useState([]);
 
@@ -27,7 +31,16 @@ function Notifications() {
       const data =
         await getNotifications();
 
-      setNotifications(data);
+      const visibleNotifications = Array.isArray(data)
+        ? data.filter(
+            (item) =>
+              item.recipient_role === currentUser?.role ||
+              item.recipient_role === "all" ||
+              item.recipient_role === null
+          )
+        : [];
+
+      setNotifications(visibleNotifications);
 
     } catch (error) {
 
@@ -98,7 +111,37 @@ function Notifications() {
       console.log(error);
     }
   };
+  const handleNotificationClick = async (item) => {
+    try {
+      if (!item.read) {
+        await updateNotification(item.id, {
+          read: true,
+        });
+      }
 
+      if (item.type === "daily_task") {
+        navigate("/daily-task-list");
+        return;
+      }
+
+      if (item.type === "project") {
+        navigate("/task-management");
+        return;
+      }
+
+      if (item.type === "office_notice") {
+        navigate("/office-notices");
+        return;
+      }
+
+      if (item.type === "leave_request") {
+        navigate("/leave-requests");
+        return;
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
   return (
     <div className="notifications-page">
       <Sidebar />
@@ -136,12 +179,14 @@ function Notifications() {
             </div>
           ) : (
             notifications.map((item) => (
-              <div
-                key={item.id}
-                className={`notification-card ${
-                  item.read ? "read" : ""
-                }`}
-              >
+                <div
+                  key={item.id}
+                  className={`notification-card ${
+                    item.read ? "read" : ""
+                  }`}
+                  onClick={() => handleNotificationClick(item)}
+                  style={{ cursor: "pointer" }}
+                >
                 <div className="notification-left">
                   <div className="notification-icon">
                     <HiOutlineBell size={22} />
@@ -168,22 +213,24 @@ function Notifications() {
 
                 <div className="notification-actions">
                   {!item.read && (
-                    <button
-                      onClick={() =>
-                        markAsRead(item.id)
-                      }
-                    >
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          markAsRead(item.id);
+                        }}
+                      >
                       <HiOutlineCheck
                         size={18}
                       />
                     </button>
                   )}
 
-                  <button
-                    onClick={() =>
-                      handleDeleteNotification(item.id)
-                    }
-                  >
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteNotification(item.id);
+                      }}
+                    >
                     <HiOutlineTrash
                       size={18}
                     />
