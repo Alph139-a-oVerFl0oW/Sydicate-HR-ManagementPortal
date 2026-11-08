@@ -1,6 +1,6 @@
 # Syndicate HR Portal
 
-A web-based Human Resource Management System (HRMS) developed for **Premier Trade Syndicate**. The application provides a centralized platform for managing employee information and day-to-day HR operations.
+A web-based Human Resource Management System (HRMS) developed for Premier Trade Syndicate. The application provides a centralized platform for managing employee information and day-to-day HR operations.
 
 ## Features
 
@@ -37,98 +37,116 @@ The application is organized into the following modules:
 
 ## Project Structure
 
-The repository is organized into two main directories: `client/` for the frontend and `server/` for the backend.
+The repository is organized into two main directories:
+
+### Frontend Directory Structure
+
+The `client/` directory contains the React frontend application.
 
 ```text
-Syndicate-HR-Portal/
+client/
 │
-├── client/                         # React frontend
-│   ├── public/                     # Public static files
-│   ├── src/
-│   │   ├── api/                    # API communication modules
-│   │   ├── assets/                 # Images, icons, and other assets
-│   │   ├── components/             # Reusable UI components
-│   │   ├── context/                # React context and shared state
-│   │   ├── pages/                  # Application pages and modules
-│   │   ├── services/               # Application services
-│   │   ├── utils/                  # Utility functions
-│   │   ├── App.jsx                 # Main application component
-│   │   ├── App.css                 # Application-level styles
-│   │   ├── index.css               # Global styles
-│   │   └── main.jsx                # Frontend entry point
-│   │
-│   ├── index.html
-│   ├── package.json
-│   ├── vercel.json
-│   └── vite.config.js
+├── public/
 │
-├── server/                         # Node.js backend
-│   ├── config/                     # Database configuration
-│   │   ├── db.js
-│   │   └── supabase.js
+├── src/
+│   ├── api/                    # API communication modules
+│   ├── assets/                 # Static assets
+│   ├── components/             # Reusable UI components
+│   ├── context/                # React context
+│   ├── pages/                  # Application modules
+│   ├── services/               # Application services
+│   ├── utils/                  # Utility functions
 │   │
-│   ├── controllers/                # Request handling and application logic
-│   │   ├── attendanceController.js
-│   │   ├── authController.js
-│   │   ├── contactController.js
-│   │   ├── dailyTaskController.js
-│   │   ├── employeeController.js
-│   │   ├── leaveController.js
-│   │   ├── notificationController.js
-│   │   ├── officeNoticeController.js
-│   │   ├── officeSetupController.js
-│   │   ├── projectController.js
-│   │   ├── salesController.js
-│   │   ├── userController.js
-│   │   └── visitTrackingController.js
-│   │
-│   ├── middleware/                 # Request middleware
-│   │   └── authMiddleware.js
-│   │
-│   ├── models/                     # Data models
-│   │   └── User.js
-│   │
-│   ├── routes/                     # Backend API route definitions
-│   │   ├── attendanceRoutes.js
-│   │   ├── authRoutes.js
-│   │   ├── contactRoutes.js
-│   │   ├── dailyTaskRoutes.js
-│   │   ├── employeeRoutes.js
-│   │   ├── leaveRoutes.js
-│   │   ├── notificationRoutes.js
-│   │   ├── officeNoticeRoutes.js
-│   │   ├── officeSetupRoutes.js
-│   │   ├── profileRoutes.js
-│   │   ├── projectRoutes.js
-│   │   ├── salesRoutes.js
-│   │   ├── userRoutes.js
-│   │   └── visitTrackingRoutes.js
-│   │
-│   ├── services/                   # Supporting application services
-│   │   └── emailService.js
-│   │
-│   ├── utils/                      # Utility functions
-│   │
-│   ├── index.js                    # Backend entry point
-│   ├── package.json
-│   └── package-lock.json
+│   ├── App.jsx                 # Main application component
+│   ├── App.css                 # Application styles
+│   ├── index.css               # Global styles
+│   └── main.jsx                # Frontend entry point
 │
-└── README.md
+├── index.html
+├── package.json
+├── vercel.json
+└── vite.config.js
 ```
 
+### Backend Directory Structure
 
-## Application Architecture
+The `server/` directory contains the Node.js and Express.js backend application.
 
-The application uses a client-server architecture.
+```text
+server/
+│
+├── config/
+│   ├── db.js
+│   └── supabase.js
+│
+├── controllers/
+│   ├── attendanceController.js
+│   ├── authController.js
+│   ├── contactController.js
+│   ├── dailyTaskController.js
+│   ├── employeeController.js
+│   ├── leaveController.js
+│   ├── notificationController.js
+│   ├── officeNoticeController.js
+│   ├── officeSetupController.js
+│   ├── projectController.js
+│   ├── salesController.js
+│   ├── userController.js
+│   └── visitTrackingController.js
+│
+├── middleware/
+│   └── authMiddleware.js
+│
+├── models/
+│   └── User.js
+│
+├── routes/
+│   ├── attendanceRoutes.js
+│   ├── authRoutes.js
+│   ├── contactRoutes.js
+│   ├── dailyTaskRoutes.js
+│   ├── employeeRoutes.js
+│   ├── leaveRoutes.js
+│   ├── notificationRoutes.js
+│   ├── officeNoticeRoutes.js
+│   ├── officeSetupRoutes.js
+│   ├── profileRoutes.js
+│   ├── projectRoutes.js
+│   ├── salesRoutes.js
+│   ├── userRoutes.js
+│   └── visitTrackingRoutes.js
+│
+├── services/
+│   └── emailService.js
+│
+├── utils/
+│
+├── index.js
+├── package.json
+└── package-lock.json
+```
 
-- **Frontend:** React provides the user interface and handles user interactions.
-- **API Communication:** Axios is used by the frontend to send HTTP requests to the backend.
-- **Backend:** Express.js receives API requests and processes them through the application's route and controller structure.
-- **Authentication:** JWT is used for authentication.
-- **Database:** Supabase provides the PostgreSQL database used for application data.
-- **Email Service:** The backend includes an email service for email-related functionality.
+### Frontend and Backend Organization
 
-The frontend and backend are maintained separately within the same Git repository.
+The frontend and backend are maintained in separate directories within the same repository.
+
+**Frontend (`client/`):**
+- `pages/` contains the application's pages and modules.
+- `components/` contains reusable UI components.
+- `api/` contains modules for backend API communication.
+- `context/` manages shared React application state.
+- `services/` contains application services.
+- `utils/` contains reusable utility functions.
+
+**Backend (`server/`):**
+- `routes/` defines the API endpoints.
+- `controllers/` handles incoming requests and application logic.
+- `middleware/` contains request-processing middleware, including authentication.
+- `config/` contains database configuration.
+- `models/` contains application data models.
+- `services/` contains supporting services, such as email functionality.
+- `utils/` contains utility functions.
+- `index.js` initializes the Express application and starts the backend server.
 
 ## Getting Started
 
@@ -148,8 +166,6 @@ cd Syndicate-HR-Portal
 
 ### 2. Set Up the Backend
 
-Navigate to the backend directory:
-
 ```bash
 cd server
 npm install
@@ -166,17 +182,15 @@ EMAIL_USER=your_email
 EMAIL_PASS=your_email_password
 ```
 
-Start the backend development server:
+Start the backend:
 
 ```bash
 npm run dev
 ```
 
-The backend will run locally on port `5001`, unless another port is configured.
-
 ### 3. Set Up the Frontend
 
-Open another terminal and navigate to the frontend directory:
+Open another terminal:
 
 ```bash
 cd client
@@ -189,79 +203,33 @@ Create a `.env` file inside the `client/` directory:
 VITE_API_URL=http://localhost:5001/api
 ```
 
-Start the frontend development server:
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Vite will display the local frontend URL in the terminal.
-
-The frontend and backend can now run locally in separate terminals.
-
-## Environment Variables
-
-The application uses environment variables to configure database connectivity, authentication, email functionality, and frontend-to-backend communication.
-
-### Backend Environment Variables
-
-| Variable | Description |
-|---|---|
-| `PORT` | Local backend server port |
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_KEY` | Supabase API key |
-| `JWT_SECRET` | Secret used for JWT signing and verification |
-| `EMAIL_USER` | Email account used by the email service |
-| `EMAIL_PASS` | Email account password or application password |
-
-### Frontend Environment Variables
-
-| Variable | Description |
-|---|---|
-| `VITE_API_URL` | Base URL of the backend API |
-
-**Important:** Never commit `.env` files, database credentials, API keys, email passwords, or JWT secrets to the Git repository.
+The frontend and backend will now run locally.
 
 ## Deployment
 
-The application is deployed using the following services:
+The application uses the following deployment services:
 
-| Component | Platform |
-|---|---|
-| Frontend | Vercel |
-| Backend | Render |
-| Database | Supabase PostgreSQL |
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** Supabase PostgreSQL
 
-### Frontend Deployment
+## Environment Variables
 
-The React frontend is deployed on Vercel.
+Environment variables are used to configure database connectivity, authentication, email functionality, and frontend-to-backend communication.
 
-- Root directory: `client`
-- Framework: Vite
-- Build command: `npm run build`
-- Output directory: `dist`
-
-The frontend uses the `VITE_API_URL` environment variable to communicate with the deployed backend.
-
-### Backend Deployment
-
-The Node.js backend is deployed on Render.
-
-- Root directory: `server`
-- Build command: `npm ci`
-- Start command: `npm start`
-
-The backend environment variables are configured through the Render service settings.
-
-### Database
-
-Supabase PostgreSQL is used as the application's database. Database connection settings are provided through backend environment variables.
+**Important:** Never commit `.env` files, database credentials, API keys, or JWT secrets to the Git repository.
 
 ## Development Workflow
 
-The project uses Git and GitHub for version control and collaboration.
+The project uses Git for version control.
 
-The development workflow follows a feature-based approach:
+The development workflow follows:
 
 ```text
 Feature Development
@@ -270,7 +238,7 @@ Feature Development
      develop
         |
         v
-   Pull Request
+ Pull Request
         |
         v
       main
@@ -279,11 +247,6 @@ Feature Development
    Production
 ```
 
-- New features and changes are developed on the `develop` branch.
-- Changes are reviewed and merged into `main` through pull requests.
-- The `main` branch is used for production deployments.
-- GitHub Actions is used for automated CI checks.
-
 ## License
 
-No license has been specified for this repository yet.
+Add the applicable license information here.
