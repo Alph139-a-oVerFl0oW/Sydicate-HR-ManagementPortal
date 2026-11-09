@@ -10,6 +10,7 @@ import {
 } from "react-icons/hi2";
 
 import { useState } from "react";
+import API from "../api/api";
 
 function ProfileModal({
   currentUser,
@@ -69,35 +70,19 @@ function ProfileModal({
 
         try {
 
-            const response =
-            await fetch(
-                "http://localhost:5001/api/profile/update-profile",
-                {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type":
-                        "application/json",
-                    },
-                    body: JSON.stringify({
+        const response = await API.put(
+            "/profile/update-profile",
+            {
+                userId: currentUser.id,
+                fullName,
+                email,
+                newPassword,
+                currentUsername,
+                currentPassword,
+            }
+        );
 
-                        userId:
-                            currentUser.id,
-
-                        fullName,
-
-                        email,
-
-                        newPassword,
-
-                        currentUsername,
-
-                        currentPassword,
-                    }),
-                }
-            );
-
-            const data =
-                await response.json();
+        const data = response.data;
 
             if (!response.ok) {
                 alert(data.message);
@@ -129,9 +114,12 @@ function ProfileModal({
 
         } catch (error) {
 
-            console.log(error);
+            console.log("Profile update error:", error);
 
-            alert("Failed to save changes");
+            alert(
+                error.response?.data?.message ||
+                "Failed to save changes. Please check your connection."
+            );
         }
     };
   return createPortal(
