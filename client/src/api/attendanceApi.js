@@ -1,39 +1,22 @@
-import axios from "axios";
 
-const API = "http://localhost:5001/api/attendance";
+import api from "./api";
 
 export const getAttendance = async () => {
-
-  const res = await axios.get(API);
-
+  const res = await api.get("/attendance");
   return res.data;
 };
 
 export const createAttendance = async (data) => {
-
-  const res = await axios.post(API, data);
-
+  const res = await api.post("/attendance", data);
   return res.data;
 };
 
-export const updateAttendance = async (
-  id,
-  data
-) => {
-
-  const res = await axios.put(
-    `${API}/${id}`,
-    data
-  );
-
+export const updateAttendance = async (id, data) => {
+  const res = await api.put(`/attendance/${id}`, data);
   return res.data;
 };
 
 export const deleteAttendance = async (id) => {
-
-  const res = await axios.delete(
-    `${API}/${id}`
-  );
-
+  const res = await api.delete(`/attendance/${id}`);
   return res.data;
 };
