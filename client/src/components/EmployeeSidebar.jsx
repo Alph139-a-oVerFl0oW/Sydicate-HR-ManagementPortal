@@ -20,6 +20,7 @@ import {
   HiOutlineClipboardDocument,
   HiOutlineCalendarDays,
   HiOutlineMapPin,
+  HiOutlineLockClosed,
 } from "react-icons/hi2";
 
 function EmployeeSidebar() {
@@ -42,6 +43,11 @@ function EmployeeSidebar() {
     logout();
 
     window.location.href = "/login";
+  };
+  const handleProFeatureClick = () => {
+    alert(
+      "This feature will be available in the Pro version. Please upgrade to Pro to access it."
+    );
   };
 
   return (
@@ -75,21 +81,20 @@ function EmployeeSidebar() {
 
             <div className="sidebar-menu">
 
-              <Link
-                to="/employee-dashboard"
-                className={`sidebar-link ${
-                  isActive("/employee-dashboard")
-                    ? "sidebar-link-active"
-                    : ""
-                }`}
+              <button
+                className="sidebar-link pro-feature-disabled"
+                type="button"
+                onClick={handleProFeatureClick}
               >
-                <HiOutlineSquares2X2
-                  size={20}
-                />
-
+                <HiOutlineSquares2X2 size={20} />
                 <span>Dashboard</span>
 
-              </Link>
+                <span className="pro-badge">PRO</span>
+                <HiOutlineLockClosed
+                  className="pro-lock-icon"
+                  size={18}
+                />
+              </button>
 
             </div>
 
