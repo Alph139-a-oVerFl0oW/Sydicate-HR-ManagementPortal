@@ -1,74 +1,79 @@
+
 import nodemailer from "nodemailer";
 
-const transporter =
-  nodemailer.createTransport({
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+  connectionTimeout: 15000,
+  greetingTimeout: 15000,
+  socketTimeout: 20000,
+});
 
-    service: "gmail",
+export const sendUserCredentials = async ({
+  email,
+  name,
+  username,
+  password,
+}) => {
+  const mailOptions = {
+    from: process.env.EMAIL_USER,
+    to: email,
+    subject: "Your Premier Trade HRMS Account Credentials",
 
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 25px;">
 
-export const sendUserCredentials =
-  async ({
-    email,
-    name,
-    username,
-    password,
-  }) => {
+        <h2 style="color: #0b1535;">
+          Welcome to Premier Trade Syndicate
+        </h2>
 
-    try {
+        <p>Hello ${name},</p>
 
-      await transporter.sendMail({
+        <p>
+          Your employee account has been successfully created.
+          Here are your login credentials:
+        </p>
 
-        from: process.env.EMAIL_USER,
-
-        to: email,
-
-        subject:
-          "Your HRMS Account Credentials",
-
-        html: `
-          <h2>Welcome to Premier Trade HRMS</h2>
-
-          <p>Hello ${name},</p>
-
-          <p>Your employee account has been created.</p>
+        <div style="background: #f4f6fa; padding: 20px; border-radius: 8px;">
 
           <p>
-            <strong>Username:</strong>
-            ${username}
+            <strong>Username:</strong> ${username}
           </p>
 
           <p>
-            <strong>Password:</strong>
-            ${password}
+            <strong>Password:</strong> ${password}
           </p>
 
-          <p>
-            Login URL:
-            http://localhost:5173/login
-          </p>
+        </div>
 
-          <br />
+        <p>
+          <a
+            href="https://premier-trade-hrms.vercel.app/login"
+            style="display: inline-block; background: #0b1535; color: white; padding: 12px 22px; text-decoration: none; border-radius: 6px;"
+          >
+            Login to HRMS
+          </a>
+        </p>
 
-          <p>
-            Please change your password after login.
-          </p>
-        `,
-      });
+        <p>
+          Please change your password after your first login.
+        </p>
 
-      console.log(
-        "EMAIL SENT SUCCESSFULLY"
-      );
+        <p>
+          Regards,<br />
+          Premier Trade Syndicate
+        </p>
 
-    } catch (error) {
-
-      console.log(
-        "EMAIL ERROR:",
-        error
-      );
-    }
+      </div>
+    `,
   };
+
+  const info = await transporter.sendMail(mailOptions);
+
+  console.log("EMAIL SENT SUCCESSFULLY:", info.messageId);
+
+  return info;
+};
