@@ -1012,8 +1012,6 @@ function TaskManagement() {
         (project) => String(project.id) === String(id)
       );
 
-      await deleteProject(id);
-
       await createNotification({
         title: "Project Deleted",
         message: `${currentUser?.name || "User"} deleted project: ${

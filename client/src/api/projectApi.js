@@ -1,28 +1,22 @@
-import axios from "axios";
+import api from "./api";
 
-const API_URL = "http://localhost:5001/api/projects";
 
 export const getProjects = async () => {
-  const response = await axios.get(API_URL);
+  const response = await api.get("/projects");
   return response.data;
 };
 
 export const createProject = async (projectData) => {
-  const response = await axios.post(API_URL, projectData);
+  const response = await api.post("/projects", projectData);
   return response.data;
 };
 
 export const updateProject = async (id, projectData) => {
-  const response = await axios.put(
-    `${API_URL}/${id}`,
-    projectData
-  );
+  const response = await api.put(`/projects/${id}`, projectData);
   return response.data;
 };
 
 export const deleteProject = async (id) => {
-  const response = await axios.delete(
-    `${API_URL}/${id}`
-  );
+  const response = await api.delete(`/projects/${id}`);
   return response.data;
 };
