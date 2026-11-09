@@ -41,87 +41,62 @@ function ProfileModal({
 
   const [confirmPassword, setConfirmPassword] =
         useState("");
+
   const handleSaveChanges = async () => {
+      if (currentUsername !== currentUser.username) {
+          alert("Incorrect username");
+          return;
+      }
 
-        if (
-            currentUsername !== currentUser.username
-        ) {
-            alert("Incorrect username");
-            return;
-        }
+      if (newPassword && newPassword !== confirmPassword) {
+          alert("Passwords do not match");
+          return;
+      }
 
-        if (
-            newPassword &&
-            newPassword !== confirmPassword
-        ) {
-            alert("Passwords do not match");
-            return;
-        }
+      if (newPassword && newPassword.length < 6) {
+          alert("Password must be at least 6 characters");
+          return;
+      }
 
-        if (
-            newPassword &&
-            newPassword.length < 6
-        ) {
-            alert(
-            "Password must be at least 6 characters"
-            );
-            return;
-        }
+      try {
+          await API.put("/profile/update-profile", {
+              userId: currentUser.id,
+              fullName,
+              email,
+              newPassword,
+              currentUsername,
+              currentPassword,
+          });
 
-        try {
+          const updatedUser = {
+              ...currentUser,
+              name: fullName,
+              email: email,
+          };
 
-        const response = await API.put(
-            "/profile/update-profile",
-            {
-                userId: currentUser.id,
-                fullName,
-                email,
-                newPassword,
-                currentUsername,
-                currentPassword,
-            }
-        );
+          localStorage.setItem(
+              "user",
+              JSON.stringify(updatedUser)
+          );
 
-        const data = response.data;
+          setCurrentUser(updatedUser);
 
-            if (!response.ok) {
-                alert(data.message);
-                return;
-            }
+          setNewPassword("");
+          setConfirmPassword("");
+          setShowVerifyModal(false);
 
-            const updatedUser = {
-                ...currentUser,
-                name: fullName,
-                email: email,
-            };
+          closeModal();
 
-            localStorage.setItem(
-                "user",
-                JSON.stringify(updatedUser)
-            );
+      } catch (error) {
+          console.error("Profile update error:", error);
 
-            setCurrentUser(updatedUser);
+          alert(
+              error.response?.data?.message ||
+              "Failed to save changes. Please check your connection."
+          );
+      }
+  };
 
-            setNewPassword("");
-            setConfirmPassword("");
-            setShowVerifyModal(false);
-
-            alert(
-                "Changes saved successfully"
-            );
-
-            closeModal();
-
-        } catch (error) {
-
-            console.log("Profile update error:", error);
-
-            alert(
-                error.response?.data?.message ||
-                "Failed to save changes. Please check your connection."
-            );
-        }
-    };
   return createPortal(
      <div className="profile-modal-overlay">
 
