@@ -107,21 +107,27 @@ export const createUser = async (
 
     /* SEND EMAIL */
 
-    await sendUserCredentials({
+  /* SEND EMAIL WITHOUT BLOCKING USER CREATION */
 
-      email,
-
-      name,
-
-      username,
-
-      password,
-
+  sendUserCredentials({
+    email,
+    name,
+    username,
+    password,
+  })
+    .then(() => {
+      console.log("CREDENTIAL EMAIL SENT:", email);
+    })
+    .catch((emailError) => {
+      console.error("CREDENTIAL EMAIL FAILED:", emailError);
     });
 
-    res
-      .status(201)
-      .json(data);
+  /* RETURN SUCCESS IMMEDIATELY */
+
+  return res.status(201).json({
+    message: "User created successfully",
+    user: data,
+  });
 
   } catch (error) {
 
