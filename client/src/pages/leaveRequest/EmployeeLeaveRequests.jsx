@@ -88,7 +88,7 @@ function EmployeeLeaveRequests() {
 
         const response =
         await fetch(
-            "http://localhost:5001/api/leaves/my-requests",
+            `${import.meta.env.VITE_API_URL}/leaves/my-requests`,
             {
             headers: {
                 Authorization:
@@ -304,7 +304,7 @@ function EmployeeLeaveRequests() {
         ) {
 
         await fetch(
-            `http://localhost:5001/api/leaves/${editingRequest.id}`,
+            `${import.meta.env.VITE_API_URL}/leaves/${editingRequest.id}`,
             {
             method: "PUT",
 
@@ -326,7 +326,7 @@ function EmployeeLeaveRequests() {
         } else {
 
         await fetch(
-            "http://localhost:5001/api/leaves",
+            `${import.meta.env.VITE_API_URL}/leaves`,
             {
             method: "POST",
 
@@ -386,7 +386,7 @@ function EmployeeLeaveRequests() {
       try {
 
             await fetch(
-            `http://localhost:5001/api/leaves/${id}`,
+            `${import.meta.env.VITE_API_URL}/leaves/${id}`,
             {
                 method:
                 "DELETE",

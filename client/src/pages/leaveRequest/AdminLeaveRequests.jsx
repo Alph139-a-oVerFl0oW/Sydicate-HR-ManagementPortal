@@ -46,7 +46,7 @@ function LeaveRequests() {
     try {
 
         const response = await fetch(
-        "http://localhost:5001/api/employees",
+        `${import.meta.env.VITE_API_URL}/employees`,
         {
             headers: {
             Authorization:
@@ -72,7 +72,7 @@ function LeaveRequests() {
     try {
 
         const response = await fetch(
-        "http://localhost:5001/api/leaves",
+        `${import.meta.env.VITE_API_URL}/leaves`,
         {
             headers: {
             Authorization:
@@ -197,7 +197,7 @@ function LeaveRequests() {
       if (editingRequest) {
 
         await fetch(
-          `http://localhost:5001/api/leaves/${editingRequest.id}`,
+          `${import.meta.env.VITE_API_URL}/leaves/${editingRequest.id}`,
           {
             method: "PUT",
 
@@ -215,7 +215,7 @@ function LeaveRequests() {
       } else {
 
         await fetch(
-          "http://localhost:5001/api/leaves",
+          `${import.meta.env.VITE_API_URL}/leaves`,
           {
             method: "POST",
 
@@ -257,7 +257,7 @@ function LeaveRequests() {
     try {
 
       await fetch(
-        `http://localhost:5001/api/leaves/${id}`,
+        `${import.meta.env.VITE_API_URL}/leaves/${id}`,
         {
           method: "PUT",
 
