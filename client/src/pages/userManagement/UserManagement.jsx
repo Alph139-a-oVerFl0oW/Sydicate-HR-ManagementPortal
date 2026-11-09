@@ -2,6 +2,8 @@ import "./UserManagement.css";
 import Sidebar from "../../components/Sidebar";
 import { useEffect, useMemo, useState } from "react";
 import { getEmployees } from "../../api/employeeApi";
+import { getUsers } from "../../api/userApi";
+import API from "../../api/api";
 import {
   HiOutlinePlus,
   HiOutlinePencil,
@@ -41,26 +43,15 @@ function UserManagement() {
     }, []);
 
     const fetchUsers = async () => {
-
       try {
-
-        const response =
-          await fetch(
-            "http://localhost:5001/api/users"
-          );
-
-        const data =
-          await response.json();
+        const data = await getUsers();
 
         setUsers(
-          Array.isArray(data)
-            ? data
-            : []
+          Array.isArray(data) ? data : []
         );
-
       } catch (error) {
-
-        console.log(error);
+        console.log("Error fetching users:", error);
+        setUsers([]);
       }
     };
 
@@ -185,12 +176,7 @@ function UserManagement() {
 
     try {
 
-      await fetch(
-        `http://localhost:5001/api/users/${id}`,
-        {
-          method: "DELETE",
-        }
-      );
+      await API.delete(`/users/${id}`);
 
       await fetchUsers();
 
@@ -222,10 +208,8 @@ function UserManagement() {
       try {
 
         const url = editingUser
-
-          ? `http://localhost:5001/api/users/${editingUser.id}`
-
-          : "http://localhost:5001/api/users";
+          ? `/users/${editingUser.id}`
+          : "/users";
 
         const method =
           editingUser
@@ -266,29 +250,21 @@ function UserManagement() {
                   formData.employee_id || null,
               };
 
-        const response =
-          await fetch(
-            url,
-            {
-              method,
+        try {
+          const response = editingUser
+            ? await API.put(url, bodyData)
+            : await API.post(url, bodyData);
 
-              headers: {
-                "Content-Type":
-                  "application/json",
-              },
+          const data = response.data;
 
-              body: JSON.stringify(
-                bodyData
-              ),
-            }
+        } catch (error) {
+          console.log("User operation failed:", error);
+
+          alert(
+            error.response?.data?.message ||
+            error.response?.data ||
+            "Operation failed"
           );
-
-        const data =
-          await response.json();
-
-        if (!response.ok) {
-
-          alert(data);
 
           return;
         }
