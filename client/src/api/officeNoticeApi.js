@@ -1,5 +1,5 @@
 const API_URL =
-  "http://localhost:5001/api/office-notices";
+  `${import.meta.env.VITE_API_URL}/office-notices`;
 
 const getToken = () =>
   localStorage.getItem("token");
