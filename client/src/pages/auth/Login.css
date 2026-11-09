@@ -1,6 +1,10 @@
 .login-page {
   min-height: 100vh;
-  background: #f4f7fb;
+
+  background-image: url("/src/assets/login-background.svg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 
   display: flex;
   align-items: center;
