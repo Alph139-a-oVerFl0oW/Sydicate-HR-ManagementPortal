@@ -74,9 +74,10 @@ router.put("/update-profile", async (req, res) => {
         .eq("id", userId);
 
     if (updateError) {
+      console.error("SUPABASE PROFILE UPDATE ERROR:", updateError);
+
       return res.status(500).json({
-        message:
-          "Failed to update profile",
+        message: updateError.message,
       });
     }
 
