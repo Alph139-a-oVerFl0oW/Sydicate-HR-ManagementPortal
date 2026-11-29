@@ -248,5 +248,4 @@ Feature Development
 ```
 
 ## License
-
-Add the applicable license information here.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
