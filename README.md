@@ -1,6 +1,6 @@
 # Syndicate HR Portal
 
-A web-based Human Resource Management System (HRMS) developed for Premier Trade Syndicate. The application provides a centralized platform for managing employee information and day-to-day HR operations.
+A web-based Human Resource Management System (HRMS) developed for Company Premier Trade Syndicate. The application provides a centralized platform for managing employee information and day-to-day HR operations.
 
 ## Features
 
